@@ -4,7 +4,24 @@ All notable changes to the OC Pledge protocol specification.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] — 2026-11-21
+
+**Major release.** 2.0.0 refuses, or reads differently, these pledges and outcomes that 1.0.0's text accepted:
+
+- a bech32 address with a capital letter in `swearer.address`, `counterparty`, `agent_address` or an outcome's `resolved_by` (§2);
+- the string `"null"` in `counterparty`, `dispute.mechanism` or `dispute.params`; 1.0.0's field table listed it as a `dispute.mechanism` value (§3.6);
+- an `agent_address` equal to `swearer.address` (§3.2);
+- a `pledge:create` scope that names a key twice, or holds a number above 2^53 - 1 (§7.3);
+- a digit other than ASCII `0`–`9` where the spec writes a number, a time, a block height or a hex string (§0);
+- an agent-signed pledge whose delegation was revoked after its `sworn_at`: revocation is now checked as of verification (§7.3);
+- a bond whose coins covering `min_sats` are younger than `min_days`, though the address's oldest coin is not (§8);
+- a signed outcome dated at or after `expires_at`, which now leaves the pledge `expired_unresolved` (§4.4);
+- an outcome dated after `now`, which classifies the pledge only from its date (§4.4);
+- outcomes under the new dispute rules (§4.3–§4.5): only the counterparty settles a `counterparty_signs` pledge, the swearer may publish a counter-claim, and a resolver's own contradiction counts only inside its dispute window.
+
+No envelope's fields or canonical message format change, so `v` stays `1`. §13 now says `v` changes only with the envelope's shape or canonical bytes, and a major version that only refuses more keeps it.
+
+SPEC.md stays Draft until its dispute rules settle.
 
 ### Added
 
