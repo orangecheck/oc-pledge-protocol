@@ -1,0 +1,39 @@
+{
+  "description": "bond verification — the attestation was signed by a wallet linked to the swearer: refused without wallet links, accepted with them",
+  "kind": "bond-verification",
+  "inputs": {
+    "pledge_id": "c08d3ef9031a89b3274180c27bf4f8df5e72e65b14d2f537266f0742fa2dacc7",
+    "swearer_address": "bc1qalice000000000000000000000000000000000",
+    "bond": {
+      "attestation_id": "1111111111111111111111111111111111111111111111111111111111111111",
+      "min_sats": 500000,
+      "min_days": 180
+    },
+    "resolves_at_block": 920000,
+    "attestation_resolved": {
+      "sats_bonded": 600000,
+      "days_unspent": 200,
+      "address": "bc1qwallet000000000000000000000000000000000",
+      "valid_at_block": 920000
+    }
+  },
+  "expected": {
+    "ok": false,
+    "code": "E_BOND_ADDRESS_MISMATCH"
+  },
+  "wallet_link_check": {
+    "wallet_link": {
+      "wallet": "bc1qwallet000000000000000000000000000000000",
+      "swearer": "bc1qalice000000000000000000000000000000000",
+      "verdict": {
+        "accept": true,
+        "reason": "linked"
+      }
+    },
+    "expected": {
+      "ok": true,
+      "code": null
+    },
+    "note": "SPEC §8 linkedNow for a verifier that reads wallet links. The vector supplies the verdict of OC Attest KEY-HOLDER.md §8.1 for this wallet and swearer, asked about now, as it supplies the resolved attestation; oc-packages keys/test-vectors/keys-v1.json kb01 computes such a verdict from records. `expected` above is the result for a verifier that does not read them."
+  }
+}

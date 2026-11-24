@@ -4,6 +4,13 @@ All notable changes to the OC Pledge protocol specification.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **§8 `linkedNow`, a linked wallet (optional).** `verifyBond` MAY accept an attestation by a wallet address linked to `swearer.address` under OC Attest `KEY-HOLDER.md` §8.1, a proposal: the link, asked about now, is to the swearer and its verdict is accept. No money is kept at an orangecheck account's identity address, so this is how its pledges carry a bond. The link is judged as of `now` in both bond checks, since `sworn_at` is the signer's claim. Additive: a verifier that does not read wallet links takes `linkedNow` as false and refuses such an attestation with `E_BOND_ADDRESS_MISMATCH`, as before. §2, §3.6, §9.2 and §10 say the same.
+- **Vectors** v64 (another address's attestation, `E_BOND_ADDRESS_MISMATCH`), v65 (a linked wallet) and v66 (a wallet linked to another identity). Bond vectors may now name `inputs.swearer_address`; without it the swearer is the attestation's address, as before.
+
 ## [2.0.0] — 2026-11-21
 
 **Major release.** 2.0.0 refuses, or reads differently, these pledges and outcomes that 1.0.0's text accepted:

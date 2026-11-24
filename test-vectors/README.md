@@ -56,7 +56,7 @@ Given the `inputs` of an envelope vector, a compliant implementation MUST:
 
 For an envelope vector with `signature_check`, a compliant implementation MUST also verify `expected.envelope` with SPEC §9.1 step 4 and a real BIP-322 verifier: `ACCEPT` means the signature verifies, `REJECT` means verification fails with `error_code`.
 
-For Shape B vectors, a compliant implementation MUST produce the `expected.state` (for state-transition vectors), the `expected.code` (for bond-verification vectors) or, for each of a scope-check vector's `inputs.cases`, the result at the same place in `expected.cases` (`ok` and the first `matched_scope`, or `E_DELEGATION_SCOPE_VIOLATED`), given the inputs and any relevant public-state fixtures. Bond vectors that carry `now` and `utxos` (the attested address's confirmed unspent outputs, `block_time` in Unix seconds) also give `expected.days_unspent`; an implementation that ages coins itself MUST derive it from them per SPEC §8.
+For Shape B vectors, a compliant implementation MUST produce the `expected.state` (for state-transition vectors), the `expected.code` (for bond-verification vectors) or, for each of a scope-check vector's `inputs.cases`, the result at the same place in `expected.cases` (`ok` and the first `matched_scope`, or `E_DELEGATION_SCOPE_VIOLATED`), given the inputs and any relevant public-state fixtures. A bond vector's swearer is `inputs.swearer_address`, or the attestation's address when it names none. A bond vector with a `wallet_link_check` gives, for a verifier that reads wallet links (SPEC §8 `linkedNow`), the verdict OC Attest `KEY-HOLDER.md` §8.1 gives for the wallet and swearer, asked about now, and the result such a verifier MUST produce; `expected` is the result for one that does not. The vectors that judge links from records are `keys/test-vectors/keys-v1.json` in oc-packages (`kb01`–`kb16`). Bond vectors that carry `now` and `utxos` (the attested address's confirmed unspent outputs, `block_time` in Unix seconds) also give `expected.days_unspent`; an implementation that ages coins itself MUST derive it from them per SPEC §8.
 
 For Shape C malformed-input vectors, a compliant implementation MUST raise the named `expected.error` code at envelope construction (or as early as possible during verification). A Shape C vector that gives an `envelope` or an `outcome_envelope` names the error verification MUST return for it; when it also gives a `twin`, the twin has the same id and MUST verify.
 
@@ -165,6 +165,9 @@ New implementations should add a similar test.
 | `v61-sig-p2wpkh.json` | A | The same, P2WPKH, BIP-322 simple signature: MUST verify. |
 | `v62-sig-p2tr.json` | A | The same, P2TR key path, BIP-322 simple signature: MUST verify. |
 | `v63-sig-tampered.json` | A | v61 with one signature byte flipped: MUST NOT verify (`E_PLEDGE_BAD_SIG`). |
+| `v64-bond-address-mismatch.json` | B | Bond verification: another address's attestation → `E_BOND_ADDRESS_MISMATCH` (SPEC §8). |
+| `v65-bond-linked-wallet.json` | B | Bond verification: a wallet linked to the swearer; refused without wallet links, accepted with them (SPEC §8 `linkedNow`). |
+| `v66-bond-wallet-linked-elsewhere.json` | B | Bond verification: a wallet linked to another identity → `E_BOND_ADDRESS_MISMATCH` either way (SPEC §8 `linkedNow`). |
 
 ### Signature vectors (v59–v63)
 

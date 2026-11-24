@@ -37,7 +37,7 @@ All actors are identified by **mainnet Bitcoin addresses** (P2WPKH, P2TR, or P2P
 
 An address is written in one spelling. A bech32 or bech32m address (one that starts, ignoring case, with `bc1`, `tb1` or `bcrt1`) is written in lowercase; a base58 address is case-sensitive and is written as encoded. BIP-173 lets the same bech32 address be written in capitals, but discovery (the `t` tags of the Nostr binding) and every address comparison in this protocol (`sig.pubkey` against `swearer.address`, `agent_address` against `swearer.address`, an outcome's `resolved_by` against the pledge, the bond's attestation address) are by exact string. A second spelling of one key would go unlisted under the lowercase tag, and could pass a check that two addresses differ. Signers and verifiers refuse a bech32 address that holds a capital letter (`A`–`Z`) in `swearer.address`, `counterparty`, `agent_address` or an outcome's `resolved_by`, with `E_PLEDGE_MALFORMED` or `E_OUTCOME_MALFORMED` (vectors `v55`–`v58`). The check is on case only: it needs no address decoding, and the vectors use placeholder addresses that do not decode. It does not validate the address: a lowercase address with a bad checksum passes this rule.
 
-A pledge MUST include a **bond** referencing an OrangeCheck attestation, with two minimum thresholds: `min_sats` and `min_days`. The reference is **self-declared** and **re-verifiable**: a verifier MUST re-resolve the attestation against current chain state and confirm the bonded UTXOs still meet both thresholds at verification time. The protocol never holds the bonded sats; enforcement is by **public exposure**, not slashing. See §8 for the bond verification algorithm.
+A pledge MUST include a **bond** referencing an OrangeCheck attestation, with two minimum thresholds: `min_sats` and `min_days`. The reference is **self-declared** and **re-verifiable**: a verifier MUST re-resolve the attestation against current chain state, confirm it is the swearer's or a wallet's linked to the swearer (§8), and confirm the bonded UTXOs still meet both thresholds at verification time. The protocol never holds the bonded sats; enforcement is by **public exposure**, not slashing. See §8 for the bond verification algorithm.
 
 The bond is a **commitment, not custody**. A swearer who spends the bonded UTXO before resolution invalidates the bond and the verifier's bond check fails — equivalent to a broken pledge in any verifier's policy that requires a satisfied bond at verification time. No protocol actor can seize the bonded sats. This is a deliberate refusal of slashing-based designs (see WHY §H7).
 
@@ -266,7 +266,7 @@ When `via_delegation` is present (agent-signed pledge — see §7.3), the signat
 | `resolution.query` | MUST match the grammar of the named mechanism. Single line, ≤ 1024 UTF-8 bytes. |
 | `resolves_at` | Exactly one of `{time}` or `{block}`. MUST NOT be both. |
 | `expires_at` | ISO 8601 UTC. MUST satisfy `expires_at >= resolves_at` when both are time-typed; for `block` resolution, MUST be a valid ISO timestamp at or after the expected wall-clock arrival of the resolves block. |
-| `bond.attestation_id` | 64-hex. SHOULD be the SHA-256 of an OrangeCheck attestation canonical message signed by `swearer.address`. |
+| `bond.attestation_id` | 64-hex. SHOULD be the SHA-256 of an OrangeCheck attestation canonical message signed by `swearer.address`, or by a wallet linked to it (§8). |
 | `bond.min_sats` | Non-negative integer. |
 | `bond.min_days` | Non-negative integer. |
 | `counterparty` | Bitcoin address or null. Required non-null when `resolution.mechanism == counterparty_signs`. MUST NOT be the string `"null"`: the canonical message writes null as `null`, so that string would sign the same bytes as no counterparty, and a copy could swap one for the other under the same id. Signers and verifiers refuse it with `E_PLEDGE_MALFORMED` (vector `v42`). A bech32 address MUST be lowercase (§2, vector `v57`). |
@@ -575,7 +575,9 @@ This is a **usage pattern**, not a protocol feature: bilateral pledge counterpar
 verifyBond(pledge, now, chain) ->
   attestation = ocAttestResolve(pledge.bond.attestation_id, chain)
   if attestation == null:                       return E_BOND_NOT_FOUND
-  if attestation.address != pledge.swearer:     return E_BOND_ADDRESS_MISMATCH
+  if attestation.address != pledge.swearer
+     and not linkedNow(attestation.address, pledge.swearer):
+                                                return E_BOND_ADDRESS_MISMATCH
   if attestation.utxo_spent_at_or_before(now):  return E_BOND_SPENT
   if attestation.sats_bonded < pledge.bond.min_sats:
                                                 return E_BOND_INSUFFICIENT_SATS
@@ -589,9 +591,11 @@ The bond is verified at:
 1. **`sworn_at`** — confirms the bond existed when the pledge was sworn.
 2. **`now`** — confirms the bond still exists at the verifier's clock (the live signal).
 
+`linkedNow(wallet, swearer)` is optional: a verifier that does not read wallet links takes it as false, and stays conformant. One that does takes it as true only when the wallet's link under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) §8.1 (a proposal), asked about now, is to `swearer`, and its verdict is accept. The verifier reads the records under both addresses itself, and anything short of accept, a read that did not reach the floor included, is false. No money is kept at an orangecheck account's identity address, so this is how its pledges carry a bond. Only the holders of both keys can make a link. The link is judged as of `now` in both checks below: `sworn_at` is the signer's claim (§7.3), and a link judged at a claimed time would let the swearer pick which link counts. A history that shows the link as of `sworn_at` MUST say that the time is the signer's claim.
+
 `days_unspent(now, cover)` is the age of the coins that cover `cover`, the rule of [OC Attest SPEC §7](https://github.com/orangecheck/oc-attest-protocol/blob/main/SPEC.md) step 5.d. Sort the attested address's confirmed unspent outputs oldest first by `(block_height, txid, vout)`, take them until their sum reaches `cover`, and count whole days since the youngest one taken was confirmed. With `cover = 0` that is the oldest output's age. An attestation with a `bond:` line already ages its bonded set this way (OC Attest §7 step 5.e). `sats_bonded` is unchanged: the whole confirmed balance, or the `bond:` amount.
 
-Test vectors `v18-bond-valid.json`, `v19-bond-insufficient-sats.json`, `v20-bond-spent.json` pin the canonical decision tree; `v29-bond-age-of-covering-coins.json` and `v30-bond-age-stops-at-cover.json` pin `days_unspent(now, cover)`.
+Test vectors `v18-bond-valid.json`, `v19-bond-insufficient-sats.json`, `v20-bond-spent.json` and `v64-bond-address-mismatch.json` pin the canonical decision tree; `v65-bond-linked-wallet.json` and `v66-bond-wallet-linked-elsewhere.json` pin `linkedNow`; `v29-bond-age-of-covering-coins.json` and `v30-bond-age-stops-at-cover.json` pin `days_unspent(now, cover)`.
 
 A swearer who spends the bonded UTXO mid-pledge has degraded their bond signal; verifiers see `E_BOND_SPENT` and treat the pledge as bond-invalid in policies that require an active bond at verification time. This is structurally equivalent to breaking the pledge from the verifier's perspective, but the state-machine classification (§4.4) remains driven by outcome / abandonment envelopes — the protocol does not seize sats and does not auto-classify spent-bond as `broken`. See SECURITY.md §"bond-draining attack" for the threat-model rationale.
 
@@ -624,7 +628,7 @@ A **minimal verification** skips bond re-resolution (step 5) and mechanism re-ev
 |---|---|
 | `E_PLEDGE_BAD_ID` | The canonical message reconstructs to the declared id. |
 | `E_PLEDGE_BAD_SIG` | The holder of `swearer.address` (or `agent_address` under §7.3) authorized the canonical message. |
-| `E_BOND_*` | The bond meets `min_sats` and `min_days` at verification time. |
+| `E_BOND_*` | The bond is the swearer's, or a wallet's linked to the swearer now, and meets `min_sats` and `min_days` at verification time. |
 | `E_OUTCOME_BAD_SIG` | The named resolver signed the outcome (where required). |
 | `E_OUTCOME_EVIDENCE_MISMATCH` | The deterministic mechanism's evidence matches public state. |
 | state-machine output | The pledge is in exactly one of the §4.4 states given the inputs. |
@@ -640,7 +644,7 @@ A **minimal verification** skips bond re-resolution (step 5) and mechanism re-ev
 | `E_RESOLUTION_UNKNOWN` | `resolution.mechanism` not in §3.4 set. |
 | `E_RESOLUTION_NONDETERMINISTIC` | The chosen mechanism cannot produce a deterministic boolean from public state (e.g., a `self_proof` attempt or a malformed query string). |
 | `E_BOND_NOT_FOUND` | The named OrangeCheck attestation cannot be resolved. |
-| `E_BOND_ADDRESS_MISMATCH` | The attestation's address does not match `swearer.address`. |
+| `E_BOND_ADDRESS_MISMATCH` | The attestation's address does not match `swearer.address`, and is not a wallet linked to it now (§8). |
 | `E_BOND_SPENT` | The bonded UTXO was spent at or before the verifier's clock. |
 | `E_BOND_INSUFFICIENT_SATS` | Resolved `sats_bonded < pledge.bond.min_sats`. |
 | `E_BOND_INSUFFICIENT_DAYS` | Resolved `days_unspent < pledge.bond.min_days`. |
