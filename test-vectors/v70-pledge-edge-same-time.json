@@ -3,10 +3,10 @@
   "kind": "pledge",
   "inputs": {
     "swearer": "bc1qalice000000000000000000000000000000000",
-    "proposition": "I will publish a stamp by exactly 2026-06-01T00:00:00Z.",
+    "proposition": "I will publish the report at example.org by exactly 2026-06-01T00:00:00Z.",
     "resolution": {
-      "mechanism": "stamp_published",
-      "query": "stamp(content_hash=sha256:1111111111111111111111111111111111111111111111111111111111111111, signer=bc1qalice000000000000000000000000000000000)"
+      "mechanism": "http_get_hash",
+      "query": "GET https://example.org/report.pdf body_sha256 == 1111111111111111111111111111111111111111111111111111111111111111"
     },
     "resolves_at": {
       "time": "2026-06-01T00:00:00Z"
@@ -27,21 +27,21 @@
     "nonce": "deadbeefdeadbeefdeadbeefdeadbeef"
   },
   "expected": {
-    "canonical_message": "oc-pledge/v1\nswearer: bc1qalice000000000000000000000000000000000\nproposition: I will publish a stamp by exactly 2026-06-01T00:00:00Z.\nresolution:\n  mechanism: stamp_published\n  query: stamp(content_hash=sha256:1111111111111111111111111111111111111111111111111111111111111111, signer=bc1qalice000000000000000000000000000000000)\nresolves_at:\n  time: 2026-06-01T00:00:00Z\nexpires_at: 2026-06-01T00:00:00Z\nbond:\n  attestation_id: 1111111111111111111111111111111111111111111111111111111111111111\n  min_sats: 100000\n  min_days: 7\ncounterparty: null\ndispute:\n  mechanism: null\n  params: null\nremediation: breach_recorded\nsworn_at: 2026-04-01T00:00:00Z\nnonce: deadbeefdeadbeefdeadbeefdeadbeef",
-    "canonical_message_bytes_len": 684,
-    "pledge_id": "2a2e17faed653bc25f1a9945dab5747958a913ed5ab6458fa1c1dd252d420e35",
+    "canonical_message": "oc-pledge/v1\nswearer: bc1qalice000000000000000000000000000000000\nproposition: I will publish the report at example.org by exactly 2026-06-01T00:00:00Z.\nresolution:\n  mechanism: http_get_hash\n  query: GET https://example.org/report.pdf body_sha256 == 1111111111111111111111111111111111111111111111111111111111111111\nresolves_at:\n  time: 2026-06-01T00:00:00Z\nexpires_at: 2026-06-01T00:00:00Z\nbond:\n  attestation_id: 1111111111111111111111111111111111111111111111111111111111111111\n  min_sats: 100000\n  min_days: 7\ncounterparty: null\ndispute:\n  mechanism: null\n  params: null\nremediation: breach_recorded\nsworn_at: 2026-04-01T00:00:00Z\nnonce: deadbeefdeadbeefdeadbeefdeadbeef",
+    "canonical_message_bytes_len": 672,
+    "pledge_id": "8cf6906d322dbb21013c0bf36a649a40fbd56917afc0490b28f2400d75e5a8cc",
     "envelope": {
       "v": 1,
       "kind": "pledge",
-      "id": "2a2e17faed653bc25f1a9945dab5747958a913ed5ab6458fa1c1dd252d420e35",
+      "id": "8cf6906d322dbb21013c0bf36a649a40fbd56917afc0490b28f2400d75e5a8cc",
       "swearer": {
         "address": "bc1qalice000000000000000000000000000000000",
         "alg": "bip322"
       },
-      "proposition": "I will publish a stamp by exactly 2026-06-01T00:00:00Z.",
+      "proposition": "I will publish the report at example.org by exactly 2026-06-01T00:00:00Z.",
       "resolution": {
-        "mechanism": "stamp_published",
-        "query": "stamp(content_hash=sha256:1111111111111111111111111111111111111111111111111111111111111111, signer=bc1qalice000000000000000000000000000000000)"
+        "mechanism": "http_get_hash",
+        "query": "GET https://example.org/report.pdf body_sha256 == 1111111111111111111111111111111111111111111111111111111111111111"
       },
       "resolves_at": {
         "time": "2026-06-01T00:00:00Z"

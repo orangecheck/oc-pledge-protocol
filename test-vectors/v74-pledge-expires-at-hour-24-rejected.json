@@ -1,0 +1,47 @@
+{
+  "description": "v01's pledge expiring at T24:00:00. Hours run 00-23 (SPEC §0): a verifier MUST reject it with E_PLEDGE_MALFORMED, not read it as the next day's midnight",
+  "kind": "malformed-input",
+  "inputs": {
+    "envelope": {
+      "v": 1,
+      "kind": "pledge",
+      "id": "2c62e87aa6b78ef82def8ad1d95401dac739b9632a5131f417b2d2461d5fc281",
+      "swearer": {
+        "address": "bc1qalice000000000000000000000000000000000",
+        "alg": "bip322"
+      },
+      "proposition": "I will not spend the bonded UTXO before block 920000.",
+      "resolution": {
+        "mechanism": "chain_state",
+        "query": "address(bc1qalice000000000000000000000000000000000).utxo_count >= 1 AND address(bc1qalice000000000000000000000000000000000).balance >= 500000"
+      },
+      "resolves_at": {
+        "block": 920000
+      },
+      "expires_at": "2026-12-31T24:00:00Z",
+      "bond": {
+        "attestation_id": "1111111111111111111111111111111111111111111111111111111111111111",
+        "min_sats": 500000,
+        "min_days": 180
+      },
+      "counterparty": null,
+      "dispute": {
+        "mechanism": null,
+        "params": null
+      },
+      "remediation": "breach_recorded",
+      "sworn_at": "2026-04-24T18:30:00Z",
+      "nonce": "0123456789abcdef0123456789abcdef",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1qalice000000000000000000000000000000000",
+        "value": "AAAA"
+      }
+    },
+    "canonical_message": "oc-pledge/v1\nswearer: bc1qalice000000000000000000000000000000000\nproposition: I will not spend the bonded UTXO before block 920000.\nresolution:\n  mechanism: chain_state\n  query: address(bc1qalice000000000000000000000000000000000).utxo_count >= 1 AND address(bc1qalice000000000000000000000000000000000).balance >= 500000\nresolves_at:\n  block: 920000\nexpires_at: 2026-12-31T24:00:00Z\nbond:\n  attestation_id: 1111111111111111111111111111111111111111111111111111111111111111\n  min_sats: 500000\n  min_days: 180\ncounterparty: null\ndispute:\n  mechanism: null\n  params: null\nremediation: breach_recorded\nsworn_at: 2026-04-24T18:30:00Z\nnonce: 0123456789abcdef0123456789abcdef"
+  },
+  "expected": {
+    "error": "E_PLEDGE_MALFORMED",
+    "reason": "expires_at is not a real UTC time: hour 24 does not exist (SPEC §0)"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "v12's outcome (retired in 3.0.0). An outcome whose evidence names stamp_published is decided by a rule the spec refuses: a verifier MUST reject it with E_OUTCOME_MALFORMED (SPEC §3.4.4)",
+  "kind": "malformed-input",
+  "inputs": {
+    "outcome_envelope": {
+      "v": 1,
+      "kind": "pledge-outcome",
+      "id": "bed701020b2466a18770606d0459c3f41e4c1045b960c70c493bb53be6c69033",
+      "pledge_id": "e9a6f510b79793595e1e226df0aebe53218cd71c4ceb7aa21d4d701829e15f02",
+      "outcome": "kept",
+      "resolved_at": "2026-09-01T01:00:00Z",
+      "resolved_by": "deterministic",
+      "evidence": {
+        "mechanism": "stamp_published",
+        "result": "stamp_id=ad30c983dfc872a8c53cd70eb4d84e1869967a4b8433586beec7ba468b03c3de",
+        "witness": "nostr_event_id=ad30c983dfc872a8c53cd70eb4d84e1869967a4b8433586beec7ba468b03c3de"
+      },
+      "dispute_window_ends_at": "2026-09-08T01:00:00Z",
+      "sig": null
+    },
+    "canonical_message": "oc-pledge-outcome/v1\npledge_id: e9a6f510b79793595e1e226df0aebe53218cd71c4ceb7aa21d4d701829e15f02\noutcome: kept\nresolved_at: 2026-09-01T01:00:00Z\nresolved_by: deterministic\nevidence:\n  mechanism: stamp_published\n  result: stamp_id=ad30c983dfc872a8c53cd70eb4d84e1869967a4b8433586beec7ba468b03c3de\n  witness: nostr_event_id=ad30c983dfc872a8c53cd70eb4d84e1869967a4b8433586beec7ba468b03c3de\ndispute_window_ends_at: 2026-09-08T01:00:00Z"
+  },
+  "expected": {
+    "error": "E_OUTCOME_MALFORMED",
+    "reason": "stamp_published is refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4)"
+  }
+}

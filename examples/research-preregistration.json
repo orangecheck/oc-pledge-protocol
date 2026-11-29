@@ -1,23 +1,23 @@
 {
-  "_comment": "OC Pledge example — research preregistration. A researcher commits PUBLICLY to the exact bytes of a future preprint without revealing the content. At the deadline, publishing an OC Stamp envelope of the pre-committed hash automatically resolves the pledge to KEPT (deterministic; no signature needed at the pledge-outcome layer). If the deadline passes without a matching stamp, a verifier publishes a deterministic outcome envelope with `outcome: broken` and the pledge attaches as broken to bc1qbob's public ledger forever. To run this example: (1) compute SHA-256 of your draft, (2) replace the content_hash in proposition + resolution.query, (3) BIP-322-sign the canonical message in your wallet, (4) publish the envelope to Nostr kind-30078 with d-tag oc-pledge:<id>. The pledge_id below is reproducible — re-canonicalize the inputs and rehash to verify.",
-  "_flow": "PROTOCOL.md Flow 1 — Alice preregisters a research finding (chain_state + stamp_published)",
-  "_mechanism": "stamp_published",
-  "_resolves_to": "deterministic kept on stamp publication, deterministic broken on absence",
+  "_comment": "OC Pledge example — research preregistration. A researcher commits PUBLICLY to the exact bytes of a future preprint without revealing the content. At the deadline, any verifier fetches the named URL; if the body hashes to the pre-committed hash, the pledge resolves to KEPT (deterministic; no signature needed at the pledge-outcome layer). If the URL does not serve those bytes, a verifier publishes a deterministic outcome envelope with `outcome: broken` and the pledge attaches as broken to bc1qbob's public ledger forever. To run this example: (1) compute SHA-256 of your draft, (2) replace the content_hash and URL in proposition + resolution.query, (3) BIP-322-sign the canonical message in your wallet, (4) publish the envelope to Nostr kind-30078 with d-tag oc-pledge:<id>. The pledge_id below is reproducible — re-canonicalize the inputs and rehash to verify.",
+  "_flow": "PROTOCOL.md Flow 1 — Alice preregisters a research finding (http_get_hash)",
+  "_mechanism": "http_get_hash",
+  "_resolves_to": "deterministic kept iff the URL body sha256 matches the pre-committed hash; deterministic broken otherwise",
 
   "v": 1,
   "kind": "pledge",
-  "id": "e9a6f510b79793595e1e226df0aebe53218cd71c4ceb7aa21d4d701829e15f02",
+  "id": "63fa64b97825e3a99a7dc2ddf300a5bec63067bb5558589c612911cff960d6c5",
 
   "swearer": {
     "address": "bc1qbob0000000000000000000000000000000000000",
     "alg": "bip322"
   },
 
-  "proposition": "I will publish a research preprint with content_hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 before 2026-09-01.",
+  "proposition": "I will publish a research preprint with content_hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 at example.org before 2026-09-01.",
 
   "resolution": {
-    "mechanism": "stamp_published",
-    "query": "stamp(content_hash=sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, signer=bc1qbob0000000000000000000000000000000000000)"
+    "mechanism": "http_get_hash",
+    "query": "GET https://example.org/preprint.pdf body_sha256 == e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
 
   "resolves_at": { "time": "2026-09-01T00:00:00Z" },

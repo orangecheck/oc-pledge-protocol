@@ -1,0 +1,37 @@
+{
+  "description": "outcome envelope: kept, http_get_hash body hash matches, deterministic (replaces v12)",
+  "kind": "pledge-outcome",
+  "inputs": {
+    "pledge_id": "f1811555dda823fb1bdadb86c216b52c5cdc73e8d601744df69d825849e7be83",
+    "outcome": "kept",
+    "resolved_at": "2026-07-15T00:01:00Z",
+    "resolved_by": "deterministic",
+    "evidence": {
+      "mechanism": "http_get_hash",
+      "result": "expected=abc1230000000000000000000000000000000000000000000000000000000000 actual=abc1230000000000000000000000000000000000000000000000000000000000",
+      "witness": "http_response_hash=abc1230000000000000000000000000000000000000000000000000000000000"
+    },
+    "dispute_window_ends_at": "2026-07-22T00:01:00Z"
+  },
+  "expected": {
+    "canonical_message": "oc-pledge-outcome/v1\npledge_id: f1811555dda823fb1bdadb86c216b52c5cdc73e8d601744df69d825849e7be83\noutcome: kept\nresolved_at: 2026-07-15T00:01:00Z\nresolved_by: deterministic\nevidence:\n  mechanism: http_get_hash\n  result: expected=abc1230000000000000000000000000000000000000000000000000000000000 actual=abc1230000000000000000000000000000000000000000000000000000000000\n  witness: http_response_hash=abc1230000000000000000000000000000000000000000000000000000000000\ndispute_window_ends_at: 2026-07-22T00:01:00Z",
+    "canonical_message_bytes_len": 504,
+    "outcome_id": "bb75f18e25d10c3146289dab360107be2c4227e1e90481c20f64fda357bd830e",
+    "envelope": {
+      "v": 1,
+      "kind": "pledge-outcome",
+      "id": "bb75f18e25d10c3146289dab360107be2c4227e1e90481c20f64fda357bd830e",
+      "pledge_id": "f1811555dda823fb1bdadb86c216b52c5cdc73e8d601744df69d825849e7be83",
+      "outcome": "kept",
+      "resolved_at": "2026-07-15T00:01:00Z",
+      "resolved_by": "deterministic",
+      "evidence": {
+        "mechanism": "http_get_hash",
+        "result": "expected=abc1230000000000000000000000000000000000000000000000000000000000 actual=abc1230000000000000000000000000000000000000000000000000000000000",
+        "witness": "http_response_hash=abc1230000000000000000000000000000000000000000000000000000000000"
+      },
+      "dispute_window_ends_at": "2026-07-22T00:01:00Z",
+      "sig": null
+    }
+  }
+}

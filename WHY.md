@@ -53,7 +53,7 @@ Each hypothesis is a claim the design relies on. We state it, we try to break it
 
 ### H4. Seven mechanisms is the right count: more invites schism, fewer leaves real use cases on the floor
 
-**Claim.** The seven mechanisms — `chain_state`, `counterparty_signs`, `nostr_event_exists`, `stamp_published`, `http_get_hash`, `dns_record`, `vote_resolves` — together cover preregistration, SLA, delivery, public-statement-by-deadline, domain-control, chain-state-by-block-height, and community-judged commitments. Adding more (oracle-feed, IPFS-CID-published, etc.) creates implementation drift; subtracting any leaves a real category unaddressed.
+**Claim.** The seven mechanisms — `chain_state`, `counterparty_signs`, `nostr_event_exists`, `stamp_published`, `http_get_hash`, `dns_record`, `vote_resolves` — together cover preregistration, SLA, delivery, public-statement-by-deadline, domain-control, chain-state-by-block-height, and community-judged commitments. Adding more (oracle-feed, IPFS-CID-published, etc.) creates implementation drift; subtracting any leaves a real category unaddressed. `stamp_published` stays in the set and is refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4); preregistration resolves on `http_get_hash` meanwhile.
 
 **Adversarial test.** What if a real use case emerges that needs an eighth mechanism? REGISTRY.md governs extensions. v0.1 ships the seven that cover the categories named in the brief; new mechanisms are added by PR with working integrator code, never by speculation.
 

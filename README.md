@@ -53,16 +53,18 @@ The TypeScript reference implementation is [`@orangecheck/pledge-core`](https://
 
 ## Test vectors
 
-The [`test-vectors/`](./test-vectors/) directory holds 58 cross-implementation conformance fixtures grouped as:
+The [`test-vectors/`](./test-vectors/) directory holds 72 cross-implementation conformance fixtures grouped as:
 
-- **Pledge envelopes (v01–v10):** all seven resolution mechanisms, agent-delegated, edge cases (resolves_at == expires_at, block-height resolution).
-- **Outcome envelopes (v11–v16):** kept / broken / disputed / expired_unresolved across deterministic and signed mechanisms.
+- **Pledge envelopes (v01, v03–v08, v10, v70, v77):** six resolution mechanisms, agent-delegated, edge cases (resolves_at == expires_at, block-height resolution, a leap day).
+- **Outcome envelopes (v11, v13–v16, v69):** kept / broken / disputed / expired_unresolved across deterministic and signed mechanisms.
 - **Abandonment envelope (v17):** the canonical-message + id baseline.
 - **Free text a verifier never refuses (v34–v41):** an abandonment reason past 280 bytes, an empty one, one with a line break and the broken state it gives, an outcome with empty evidence and one whose witness spans lines, a lone surrogate encoded as U+FFFD, and the one line break that is refused: a line feed in `evidence.result`.
 - **Bond verification (v18–v20, v29–v30):** valid, insufficient sats, spent UTXO, and the age of the covering coins.
-- **State transitions (v21–v27, v31–v32, v47–v54):** a swearer's counter-claim agreeing with, contradicting or standing without a counterparty outcome, pending/resolvable/kept/broken/expired-unresolved transitions, outcomes dated after `now` or after `expires_at`, the resolver's own contradiction after its dispute window, a counter-claim after a zero-length window or at `expires_at`, and a dispute timing out at `expires_at` with no dispute mechanism.
+- **State transitions (v21–v23, v25–v27, v31–v32, v47–v54, v71):** a swearer's counter-claim agreeing with, contradicting or standing without a counterparty outcome, pending/resolvable/kept/broken/expired-unresolved transitions, outcomes dated after `now` or after `expires_at`, the resolver's own contradiction after its dispute window, a counter-claim after a zero-length window or at `expires_at`, and a dispute timing out at `expires_at` with no dispute mechanism.
 - **Delegation scope check (v46):** which `pledge:create` scopes a pledge satisfies: the ceiling in both its forms, `mechanism`, `counterparty` and `null`, and the scopes a verifier refuses.
-- **Malformed input (v28, v33, v42–v45, v55–v58):** empty-nonce rejection, an agent address equal to the swearer, the string `"null"` where null is meant, digits outside ASCII, and a bech32 address in capitals as swearer, agent, counterparty or resolver.
+- **Malformed input (v33, v42–v45, v55–v58, v67–v68, v72–v76):** an agent address equal to the swearer, the string `"null"` where null is meant, digits outside ASCII, a bech32 address in capitals as swearer, agent, counterparty or resolver, a pledge and an outcome naming the refused `stamp_published`, empty-nonce rejection, and times that name no real UTC second.
+- **Signatures (v59–v63):** v01's pledge signed by each address type, and a tampered signature.
+- **Bond address (v64–v66):** another address's attestation, a linked wallet, and a wallet linked elsewhere.
 
 Each vector has fixed `inputs` and `expected` fields. A conforming implementation produces byte-identical canonical messages and matching SHA-256 ids for every vector. See [`test-vectors/README.md`](./test-vectors/README.md).
 
@@ -70,7 +72,7 @@ Each vector has fixed `inputs` and `expected` fields. A conforming implementatio
 
 The [`examples/`](./examples/) directory contains three runnable envelopes:
 
-- `research-preregistration.json` — `chain_state` + `stamp_published` composition.
+- `research-preregistration.json` — `http_get_hash` over content that is not public yet.
 - `sla-commitment.json` — `counterparty_signs` with pre-named `vote_resolves` dispute.
 - `oss-delivery.json` — `http_get_hash` deterministic resolution.
 
@@ -93,7 +95,7 @@ For durable public discovery, all three envelope kinds (pledge, outcome, abandon
 │  @orangecheck/pledge-resolvers    7 resolution mechanisms       │
 ├─────────────────────────────────────────────────────────────────┤
 │  OrangeCheck         bond reference (sats × days)               │
-│  OC Stamp            stamp_published resolution                 │
+│  OC Stamp            stamp_published: refused (SPEC §3.4.4)     │
 │  OC Vote             vote_resolves dispute / resolution         │
 │  OC Agent            agent-signed pledges (pledge:create scope) │
 │  OC Lock             out-of-band counterparty negotiation       │
@@ -107,7 +109,7 @@ For durable public discovery, all three envelope kinds (pledge, outcome, abandon
 OC Pledge composes with every other family primitive by design:
 
 - **Bond signal** ← OrangeCheck attestation, re-resolved at verify time.
-- **Resolution: stamp_published** → OC Stamp envelope lookup.
+- **Resolution: stamp_published** → refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4).
 - **Resolution: vote_resolves** → OC Vote tally function.
 - **Dispute: vote_resolves** → OC Vote poll outcome.
 - **Agent-signed pledges** ← OC Agent delegation with `pledge:create` scope.

@@ -72,7 +72,9 @@ If any of these diverge, the implementation is non-conformant. Typical bugs:
 - Missing the domain separator `oc-pledge/v1` on the first line.
 - Emitting numeric fields (`min_sats`, `min_days`) as strings in the envelope JSON.
 - Including both `time:` and `block:` lines in `resolves_at:` (must be exactly one).
-- Accepting an empty `nonce`.
+- Accepting an empty `nonce` (v72).
+- Accepting `stamp_published` as a pledge's mechanism or an outcome's evidence (v67, v68).
+- Rolling a time that names no real second over to the next real one, as `Date.parse` does with `2026-02-30` and `T24:00:00`, or accepting second 60 (v73–v76); refusing a leap day (v77).
 - Treating an abandonment envelope as anything other than `broken` in the public ledger.
 - Refusing an outcome or abandonment for the length or emptiness of its free text, or for a line break in `reason` or `evidence.witness` (v34–v36, v38–v40).
 - Accepting a line feed in `evidence.result`, whose bytes are another envelope's (v41).
@@ -87,7 +89,7 @@ If any of these diverge, the implementation is non-conformant. Typical bugs:
 
 ## A note on signatures
 
-In v01–v58, the `sig.value` field in the `expected.envelope` block is a placeholder (`"AAAA"` for pledge / outcome / abandonment envelopes), not a signature. Those vectors test the canonical message, the id and the envelope; a verifier that runs them needs its signature check stubbed.
+In every vector but v59–v63, the `sig.value` field in the `expected.envelope` block is a placeholder (`"AAAA"` for pledge / outcome / abandonment envelopes), not a signature. Those vectors test the canonical message, the id and the envelope; a verifier that runs them needs its signature check stubbed.
 
 v59–v63 carry real signatures from disclosed burn keys (see "Signature vectors" below). Two wallets signing the same id need not produce the same bytes: an ECDSA wallet may not use RFC 6979 nonces, and a BIP-340 (P2TR) signature takes fresh auxiliary randomness. The assertion is that a signature **verifies** under the named pubkey over the hex id, never that it equals a stored one.
 
@@ -111,17 +113,14 @@ New implementations should add a similar test.
 | File | Shape | Exercises |
 |---|---|---|
 | `v01-pledge-minimal-chain-state.json` | A | Minimal pledge with `chain_state` mechanism, no counterparty, no dispute. |
-| `v02-pledge-stamp-published.json` | A | Pledge with `stamp_published` mechanism — research preregistration shape. |
 | `v03-pledge-counterparty-signs-bilateral.json` | A | Bilateral pledge with `counterparty_signs` resolution and pre-named `vote_resolves` dispute. |
 | `v04-pledge-http-get-hash.json` | A | Pledge with `http_get_hash` deterministic resolution — open-source delivery shape. |
 | `v05-pledge-nostr-event-exists.json` | A | Pledge with `nostr_event_exists` mechanism — public-statement-by-deadline shape. |
 | `v06-pledge-dns-record.json` | A | Pledge with `dns_record` mechanism — domain-control attestation shape. |
 | `v07-pledge-vote-resolves.json` | A | Pledge with `vote_resolves` mechanism — community-judged commitment shape. |
 | `v08-pledge-agent-delegated.json` | A | Agent-signed pledge under OC Agent `pledge:create` delegation; pledge counts against principal. |
-| `v09-pledge-edge-same-time.json` | A | Edge case: `resolves_at == expires_at` (zero grace window). |
 | `v10-pledge-block-height-resolved.json` | A | Block-height resolution with same-block witness. |
 | `v11-outcome-kept-deterministic-chain-state.json` | A | Outcome envelope: kept, deterministic chain_state result. |
-| `v12-outcome-kept-stamp-published.json` | A | Outcome envelope: kept, stamp_published, deterministic. |
 | `v13-outcome-kept-counterparty-signs.json` | A | Outcome envelope: counterparty_signs kept, requires BIP-322 from counterparty. |
 | `v14-outcome-broken-http-get-hash.json` | A | Outcome envelope: broken, http_get_hash result mismatch. |
 | `v15-outcome-disputed-contradictory.json` | A | Outcome envelope: disputed, contradictory counterparty outcome triggers vote-resolves dispute path. |
@@ -133,11 +132,9 @@ New implementations should add a similar test.
 | `v21-bilateral-consistent.json` | B | Bilateral pledge: both parties publish kept; state resolves to kept. |
 | `v22-bilateral-contradictory.json` | B | Bilateral pledge: contradictory outcomes; state resolves to disputed. |
 | `v23-state-pending.json` | B | State machine: sworn but resolves_at in future → pending. |
-| `v24-state-resolvable.json` | B | State machine: past resolves_at, before expires_at, no outcome → resolvable. |
 | `v25-state-kept.json` | B | State machine: outcome=kept, dispute window passed → kept. |
 | `v26-state-broken-via-abandonment.json` | B | State machine: abandonment envelope before resolves_at → broken (no honorable exit). |
 | `v27-state-expired-unresolved.json` | B | State machine: past expires_at with no consistent outcome → expired_unresolved. |
-| `v28-empty-nonce-rejected.json` | C | Pledge with empty `nonce` MUST be rejected at envelope construction. |
 | `v29-bond-age-of-covering-coins.json` | B | Bond verification: `days_unspent` is the age of the coins covering `min_sats`, not of the oldest output. |
 | `v30-bond-age-stops-at-cover.json` | B | Bond verification: the covering coins stop at `min_sats`; a newer output beyond them does not lower the age. |
 | `v31-state-outcome-dated-after-now.json` | B | State machine: an outcome whose `resolved_at` is later than `now` does not classify the pledge yet → pending (SPEC §4.4). |
@@ -168,6 +165,17 @@ New implementations should add a similar test.
 | `v64-bond-address-mismatch.json` | B | Bond verification: another address's attestation → `E_BOND_ADDRESS_MISMATCH` (SPEC §8). |
 | `v65-bond-linked-wallet.json` | B | Bond verification: a wallet linked to the swearer; refused without wallet links, accepted with them (SPEC §8 `linkedNow`). |
 | `v66-bond-wallet-linked-elsewhere.json` | B | Bond verification: a wallet linked to another identity → `E_BOND_ADDRESS_MISMATCH` either way (SPEC §8 `linkedNow`). |
+| `v67-pledge-stamp-published-refused.json` | C | The pledge of v02 (retired in 3.0.0), naming `stamp_published`: MUST be rejected with `E_PLEDGE_MALFORMED`, its cause `E_RESOLUTION_NONDETERMINISTIC` (SPEC §3.4.4). |
+| `v68-outcome-stamp-published-refused.json` | C | The outcome of v12 (retired in 3.0.0), whose evidence names `stamp_published`: MUST be rejected with `E_OUTCOME_MALFORMED` (SPEC §3.4.4). |
+| `v69-outcome-kept-http-get-hash.json` | A | Outcome envelope: kept, `http_get_hash` body hash matches v04's, deterministic (replaces v12). |
+| `v70-pledge-edge-same-time.json` | A | Edge case: `resolves_at == expires_at` (zero grace window), on `http_get_hash` (replaces v09). |
+| `v71-state-resolvable.json` | B | State machine: past resolves_at, before expires_at, no outcome → resolvable, on `http_get_hash` (replaces v24). |
+| `v72-empty-nonce-rejected.json` | C | Pledge with empty `nonce` MUST be rejected at envelope construction, on `chain_state` (replaces v28). |
+| `v73-pledge-sworn-at-february-30-rejected.json` | C | The v01 pledge sworn on `2026-02-30`, its id the hash of its own canonical message: MUST be rejected with `E_PLEDGE_MALFORMED`, not read as March 2 (SPEC §0). |
+| `v74-pledge-expires-at-hour-24-rejected.json` | C | The v01 pledge expiring at `T24:00:00`: MUST be rejected with `E_PLEDGE_MALFORMED`, not read as the next midnight (SPEC §0). |
+| `v75-outcome-resolved-at-month-13-rejected.json` | C | The v14 outcome resolved in month 13: MUST be rejected with `E_OUTCOME_MALFORMED` (SPEC §0). |
+| `v76-pledge-resolves-at-second-60-rejected.json` | C | The v04 pledge resolving at second 60: MUST be rejected with `E_PLEDGE_MALFORMED`; this spec has no leap second (SPEC §0). |
+| `v77-pledge-leap-day.json` | A | The v01 pledge sworn on `2028-02-29`, a real day: MUST NOT be rejected (SPEC §0). |
 
 ### Signature vectors (v59–v63)
 
@@ -192,7 +200,7 @@ The vector generator at authoring time round-trips at least one pledge envelope 
 
 A one-shot Node.js script under `/tmp` at authoring time computed every canonical message and SHA-256 id deterministically from the `inputs` block. The script verifies a self-test before writing files: it serializes vector `v01` canonically, hashes the bytes, and asserts the result equals the expected id. If you reimplement the canonical-message builder in a different language, you should be able to reproduce every id in this directory exactly.
 
-v59–v63 are the exception: `generate-signatures.mjs`, committed here, writes them (see "Signature vectors" above).
+v59–v63 are the exception: `generate-signatures.mjs`, committed here, writes them (see "Signature vectors" above). v67–v77 were written in 3.0.0 by a one-shot script over sdk-py's canonical functions, each from the vector it replaces or names, and pledge-core reproduces every id.
 
 ## License
 

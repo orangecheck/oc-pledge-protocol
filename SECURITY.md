@@ -44,7 +44,7 @@ Cross-impl conformance is gated in CI (`oc-packages/.github/workflows/packages.y
 - **Integrity of the canonical message.** The pledge id is `H(canonical_message_bytes)` and is committed to by `sig.value`. Any modification to the proposition, resolution mechanism, deadline, bond, counterparty, dispute mechanism, sworn_at, or nonce invalidates the id and the signature.
 - **Bond claim integrity.** The `bond` block is committed to by the signed pledge id. A swearer cannot retroactively reduce the bond after committing.
 - **Outcome-envelope integrity.** Outcome envelopes commit to the pledge id and the evidence; tampering invalidates the envelope's id and (where required) signature.
-- **Resolution determinism.** For `chain_state`, `nostr_event_exists`, `stamp_published`, `http_get_hash`, `dns_record`, and `vote_resolves` mechanisms, two verifiers with the same public state produce byte-identical outcome envelopes.
+- **Resolution determinism.** For `chain_state`, `nostr_event_exists`, `http_get_hash`, `dns_record`, and `vote_resolves` mechanisms, two verifiers with the same public state produce byte-identical outcome envelopes.
 - **State-machine consistency.** The §4.4 transition function is a pure function; two verifiers with the same inputs produce the same state classification.
 - **Public-record permanence.** A pledge's outcome (kept, broken, expired_unresolved, disputed) is attached to the swearer's Bitcoin address and is observable to any verifier with Nostr access.
 
@@ -62,7 +62,7 @@ Cross-impl conformance is gated in CI (`oc-packages/.github/workflows/packages.y
 - **Bitcoin's security model holds.** ECDSA / Schnorr over secp256k1 remains unforgeable at current parameter sizes; the work-weighted longest chain is canonical.
 - **BIP-322 is implemented correctly** by both signing and verifying clients across all common address types (P2WPKH, P2TR, P2WSH, P2PKH).
 - **SHA-256 is collision-resistant.** A practical SHA-256 collision breaks pledge id uniqueness and downstream guarantees.
-- **At least one queried Nostr relay is non-colluding** when looking up `nostr_event_exists` or `stamp_published` resolutions. Implementations MUST query at least two relays from the family default set.
+- **At least one queried Nostr relay is non-colluding** when looking up `nostr_event_exists` resolutions. Implementations MUST query at least two relays from the family default set.
 - **At least one queried DNS-over-HTTPS resolver is non-colluding** for `dns_record` resolutions.
 - **OrangeCheck attestations are resolvable against current chain state.** Bond verification depends on this.
 
@@ -126,7 +126,7 @@ Each scenario is labeled **Mitigated**, **Partially mitigated**, **Accepted**, o
 
 17. **Same-block resolution race.** A pledge resolves at a block height N; a transaction satisfying the predicate lands in block N+1 and the verifier classifies it as broken; another verifier sees the transaction in block N (different chain tip) and classifies it as kept. *Mitigated for confirmed transactions*: SPEC §3.4.1 grammar supports `>= confirmations` and `AT block(N)` predicates that pin evaluation to a specific block height. Fluctuation around the chain tip during evaluation is an inherent property of Bitcoin; verifiers SHOULD use a confirmation depth ≥ 6 for high-stakes pledges.
 
-18. **Empty-nonce attack on pledge id uniqueness.** An attacker produces two pledges with identical content and (illegally) empty nonces, producing identical ids. *Mitigated*: SPEC §3.6 and §11.6 require non-empty nonces; envelope construction MUST reject. Test vector `v28-empty-nonce-rejected.json` pins this.
+18. **Empty-nonce attack on pledge id uniqueness.** An attacker produces two pledges with identical content and (illegally) empty nonces, producing identical ids. *Mitigated*: SPEC §3.6 and §11.6 require non-empty nonces; envelope construction MUST reject. Test vector `v72-empty-nonce-rejected.json` pins this.
 
 19. **Vote-poll manipulation in `vote_resolves` dispute.** A swearer pre-names an `vote_resolves` dispute with a poll the swearer secretly controls. *Accepted with named recourse*: the dispute mechanism is named **at swear time** in plain text. The counterparty (or the verifier) sees the named poll and can refuse to engage with the pledge. The protocol does not embed any judgment about poll legitimacy; consumers ship the policy.
 
@@ -145,6 +145,10 @@ Each scenario is labeled **Mitigated**, **Partially mitigated**, **Accepted**, o
 26. **Outcome published before its date.** Anyone can publish a deterministic outcome envelope, and a resolver chooses `resolved_at`. An outcome dated after `now` would let a pledge read `broken` before it could have been resolved. *Mitigated*: SPEC §4.4 leaves such an outcome out of classification until `now` reaches its `resolved_at` (vector `v31`). A signed outcome dated at or after `expires_at` is likewise left out (§3.4.2, vector `v32`). *Residual*: a `resolved_at` backdated inside the window cannot be told from a true one without an anchored time.
 
 27. **Copies under one pledge id.** `via_delegation`, `agent_address` and `sig` are outside the pledge id, so anyone can republish a pledge under its id with them changed. *Mitigated*: a reader chooses among copies by full verification, delegation included (SPEC §11.11), and every verifier refuses an `agent_address` equal to `swearer.address` (§7.3, vector `v33`).
+
+28. **A stamp dated before the deadline it missed.** A `stamp_published` pledge resolves on an OC Stamp whose `signed_at` comes before `resolves_at`, and `signed_at` is the stamp signer's claim. A swearer who misses the deadline signs a stamp afterwards with an earlier `signed_at`. *Mitigated*: `stamp_published` is refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4); every verifier refuses a pledge or an outcome that names it (vectors `v67`, `v68`). When that anchor exists, a stamp signed by the swearer or its agent still does not resolve the pledge, and copies of a stamp are verified one by one before they are grouped.
+
+29. **A time that names no real second.** A signer writes `2026-02-30` or `T24:00:00`. One implementation rolls it over to the next real instant, another refuses it, and two verifiers classify the same pledge differently. *Mitigated*: SPEC §0 requires a real UTC second, with no leap second, and refuses any other time by name (vectors `v73`–`v77`).
 
 ## Counterparty-specific risks
 
@@ -166,7 +170,7 @@ Bilateral pledges are inherently fragile under counterparty malice. Use `dispute
 | `verifyBond`'s `lookup` | OrangeCheck bond resolution (§9.1 step 5) | `@orangecheck/sdk`'s `check()` |
 | `delegationLookup` | OC Agent delegation resolution (§7.3) | `@orangecheck/agent-core`'s `verifyDelegation` |
 
-Mechanism evaluation (`stamp_published`, `vote_resolves` and the rest, §9.1 step 8) is not in the SDK at all. Implementations SHOULD pin the libraries behind their hooks to audited versions.
+Mechanism evaluation (`http_get_hash`, `vote_resolves` and the rest, §9.1 step 8) is not in the SDK at all. Implementations SHOULD pin the libraries behind their hooks to audited versions.
 
 ## Report a protocol-level concern
 

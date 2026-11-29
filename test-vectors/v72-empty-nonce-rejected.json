@@ -1,12 +1,12 @@
 {
-  "description": "pledge id derivation — empty nonce MUST be rejected at envelope-construction time",
+  "description": "pledge id derivation — empty nonce MUST be rejected at envelope-construction time (replaces v28, whose mechanism is now refused first)",
   "kind": "malformed-input",
   "inputs": {
     "swearer": "bc1qalice000000000000000000000000000000000",
-    "proposition": "I will publish something.",
+    "proposition": "I will keep 100000 sats at my address through block 920000.",
     "resolution": {
-      "mechanism": "stamp_published",
-      "query": "stamp(content_hash=sha256:0000000000000000000000000000000000000000000000000000000000000000, signer=bc1qalice000000000000000000000000000000000)"
+      "mechanism": "chain_state",
+      "query": "address(bc1qalice000000000000000000000000000000000).balance >= 100000 AT block(920000)"
     },
     "resolves_at": {
       "time": "2026-06-01T00:00:00Z"

@@ -64,22 +64,24 @@ OC Pledge makes the boring choice: **bond your stake with the OrangeCheck attest
 
 A pledge is **one signing ceremony**. After that the envelope is self-contained: it carries the canonical message, the BIP-322 signature, the bond reference, and the resolution mechanism. Anyone with a Bitcoin node and a BIP-322 verifier can classify the state at any future time.
 
-## Flow 1 — Alice preregisters a research finding (chain_state + stamp_published)
+## Flow 1 — Alice preregisters a research finding (http_get_hash)
 
-This is the marquee composition: a researcher commits to the **content** of a future preprint without revealing it ahead of time, then publishes the preprint as an OC Stamp at the deadline.
+This is the marquee composition: a researcher commits to the **content** of a future preprint without revealing it ahead of time, then publishes the preprint at the address she named.
+
+It was meant to resolve on an OC Stamp (`stamp_published`). That rule is refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4): a stamp's `signed_at` is its signer's claim, so no verifier could tell whether the stamp met the deadline.
 
 ### Alice swears
 
 1. Alice has 750,000 sats sitting in a single UTXO at `bc1qalice…`, attested via OrangeCheck attestation `0x111…111` for 90 days unspent.
-2. Alice has a draft preprint, content_hash `sha256:e3b0c4…`, that she does NOT want to release until peer review is done. But she wants to commit publicly to the exact bytes she'll publish.
+2. Alice has a draft preprint, content_hash `sha256:e3b0c4…`, that she does NOT want to release until peer review is done. But she wants to commit publicly to the exact bytes she'll publish, and to where.
 3. Alice's client builds the canonical message:
    ```
    oc-pledge/v1
    swearer: bc1qalice…
-   proposition: I will publish a research preprint with content_hash sha256:e3b0c4… before 2026-09-01.
+   proposition: I will publish a research preprint with content_hash sha256:e3b0c4… at alice.example before 2026-09-01.
    resolution:
-     mechanism: stamp_published
-     query: stamp(content_hash=sha256:e3b0c4…, signer=bc1qalice…)
+     mechanism: http_get_hash
+     query: GET https://alice.example/preprint.pdf body_sha256 == e3b0c4…
    resolves_at:
      time: 2026-09-01T00:00:00Z
    expires_at: 2026-09-08T00:00:00Z
@@ -99,25 +101,21 @@ This is the marquee composition: a researcher commits to the **content** of a fu
 5. Her client computes `pledge_id = sha256(canonical_message)` and assembles the envelope. She publishes to Nostr kind-30078 with d-tag `oc-pledge:<pledge_id>`.
 
 The pledge is now public. Anyone querying `oc-pledge:<pledge_id>` on a relay sees:
-- Alice committed to publishing exactly `sha256:e3b0c4…` before 2026-09-01.
+- Alice committed to serving exactly `sha256:e3b0c4…` at `https://alice.example/preprint.pdf` by 2026-09-01.
 - Alice's bond is attestation `0x111…111`, min 500K sats × 60 days unspent.
-- The pledge is `pending` until either (a) a matching stamp is published or (b) `expires_at` passes.
+- The pledge is `pending` until `resolves_at`, then resolvable until `expires_at` passes.
 
 ### Alice keeps her word
 
-On 2026-08-15, Alice's preprint is ready. Her client:
+On 2026-08-15, Alice's preprint is ready. She checks that the SHA-256 of the file is the pre-committed hash and puts it at the address she named.
 
-1. Computes the SHA-256 of the published bytes — confirms it matches the pre-committed hash.
-2. Runs the OC Stamp signing flow ([oc-stamp-protocol](https://github.com/orangecheck/oc-stamp-protocol)) to produce a stamp envelope at `signed_at: 2026-08-15T10:00:00Z`.
-3. Publishes the stamp envelope to Nostr kind-30083 with d-tag `oc-stamp:<stamp_id>`.
-
-The pledge is now mechanically resolvable. **Any verifier** with a Bitcoin node and Nostr access can classify it without consulting Alice or any registrar:
+After `resolves_at`, the pledge is mechanically resolvable. **Any verifier** with HTTPS access can classify it without consulting Alice or any registrar (SPEC §3.4.5):
 
 ```
 verifyOutcome(pledge):
-  matches = nostr.query(kind=30083, addr=bc1qalice…, hash=sha256:e3b0c4…)
-  if any(m.signed_at < pledge.resolves_at and stamp.verify(m)):
-    return outcome=kept, witness={ stamp_id: m.id, nostr_event_id: ... }
+  body = https.get("https://alice.example/preprint.pdf")
+  if sha256(body) == e3b0c4…:
+    return outcome=kept, witness={ http_response_hash: sha256(body) }
 ```
 
 A verifier publishes the deterministic outcome envelope:
@@ -129,13 +127,15 @@ outcome: kept
 resolved_at: 2026-09-01T01:00:00Z
 resolved_by: deterministic
 evidence:
-  mechanism: stamp_published
-  result: stamp_id=<Alice's stamp id>
-  witness: nostr_event_id=<Alice's stamp Nostr event>
+  mechanism: http_get_hash
+  result: expected=e3b0c4… actual=e3b0c4…
+  witness: http_response_hash=e3b0c4…
 dispute_window_ends_at: 2026-09-08T01:00:00Z
 ```
 
 No signature needed — anyone with the same public state computes the same envelope. The pledge is `kept` in Alice's public ledger. Forever.
+
+The trade-off is named: `http_get_hash` checks what the address serves when a verifier asks, not when it was first served. A verifier that asks before 2026-09-01 learns nothing, and Alice keeps the file up so later verifiers can recompute the outcome.
 
 ### Bob looks up Alice's history three years later
 
@@ -422,7 +422,7 @@ Pledge is the only row with all six properties.
 ## How this composes with the rest of the OrangeCheck family
 
 - **OrangeCheck Attest** is the bond layer. Every pledge has a `bond` block referencing an OC Attest attestation. (SPEC §2, §8)
-- **OC Stamp** is the canonical resolution mechanism for content-publication pledges (`stamp_published`). (SPEC §3.4.4)
+- **OC Stamp** was to resolve content-publication pledges (`stamp_published`). That mechanism is refused until OC Stamp defines an anchor over the signed stamp; content-publication pledges use `http_get_hash` meanwhile. (SPEC §3.4.4)
 - **OC Vote** is the canonical dispute-resolution mechanism (`vote_resolves`). (SPEC §3.4.7, §7.4)
 - **OC Agent** is the delegation primitive that lets agents sign pledges on a principal's behalf (`pledge:create` scope). (SPEC §7.3)
 - **OC Lock** is the out-of-band tool for confidential counterparty negotiation before swearing publicly. Not a protocol feature; a usage pattern. (SPEC §7.5)
@@ -435,7 +435,7 @@ No OC-team pledge is published yet: a signed-out read of five relays on 2026-11-
 
 | Shape | Mechanism | Pledge URL | Outcome |
 |---|---|---|---|
-| Research preregistration | `stamp_published` | _filled in by the swearer post-publish_ | _filled in post-resolution_ |
+| Research preregistration | `http_get_hash` | _filled in by the swearer post-publish_ | _filled in post-resolution_ |
 | Bilateral SLA | `counterparty_signs` + `vote_resolves` dispute | _filled in by the swearer post-publish_ | _filled in post-resolution_ |
 | Open-source delivery | `http_get_hash` | _filled in by the swearer post-publish_ | _filled in post-resolution_ |
 

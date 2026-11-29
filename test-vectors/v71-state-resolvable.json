@@ -1,14 +1,14 @@
 {
-  "description": "state machine — past resolves_at, before expires_at, no outcome → resolvable",
+  "description": "state machine — past resolves_at, before expires_at, no outcome → resolvable (replaces v24)",
   "kind": "state-transition",
   "inputs": {
-    "pledge_id": "e9a6f510b79793595e1e226df0aebe53218cd71c4ceb7aa21d4d701829e15f02",
+    "pledge_id": "63fa64b97825e3a99a7dc2ddf300a5bec63067bb5558589c612911cff960d6c5",
     "pledge": {
       "swearer": "bc1qbob0000000000000000000000000000000000000",
-      "proposition": "I will publish a research preprint with content_hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 before 2026-09-01.",
+      "proposition": "I will publish a research preprint with content_hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 at example.org before 2026-09-01.",
       "resolution": {
-        "mechanism": "stamp_published",
-        "query": "stamp(content_hash=sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, signer=bc1qbob0000000000000000000000000000000000000)"
+        "mechanism": "http_get_hash",
+        "query": "GET https://example.org/preprint.pdf body_sha256 == e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "resolves_at": {
         "time": "2026-09-01T00:00:00Z"

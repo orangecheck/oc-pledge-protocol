@@ -18,20 +18,22 @@ The composer at <https://pledge.ochk.io/create> handles every step below — sig
 
 ## The three pledges
 
-Each shape exercises a different resolution mechanism, in priority order. Fire all three so the case-study writeup in `PROTOCOL.md` covers the deterministic / counterparty / dispute spread.
+Each shape exercises a different resolution path, in priority order. Fire all three so the case-study writeup in `PROTOCOL.md` covers the deterministic / counterparty / dispute spread.
 
-### 1 — Research preregistration (`stamp_published` deterministic)
+### 1 — Research preregistration (`http_get_hash` deterministic)
 
-The oldest, cleanest pledge shape. Pre-commit to the SHA-256 of a future artifact (preprint draft, internal RFC, design memo). At the deadline, publish an OC Stamp of the matching content; the pledge resolves to `kept` deterministically — no counterparty signature, no dispute path, no service availability assumption.
+The oldest, cleanest pledge shape. Pre-commit to the SHA-256 of a future artifact (preprint draft, internal RFC, design memo) and to the URL that will serve it. At the deadline, serve the matching content there; the pledge resolves to `kept` deterministically — no counterparty signature, no dispute path.
+
+This shape was written for `stamp_published`, which is refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4). Shapes 1 and 3 both resolve on `http_get_hash` now: shape 1 commits to content that is not public yet, shape 3 to a release artifact.
 
 **Template inputs for the composer:**
 
 | Composer field | Value |
 |---|---|
 | `swearer` | _your OC-team Bitcoin address_ |
-| `proposition` | `I will publish <artifact name> with content_hash sha256:<your draft's hash> before <YYYY-MM-DD>.` |
-| `resolution.mechanism` | `stamp_published` |
-| `resolution.query` | `stamp(content_hash=sha256:<your draft's hash>, signer=<your address>)` |
+| `proposition` | `I will publish <artifact name> with content_hash sha256:<your draft's hash> at <https URL> before <YYYY-MM-DD>.` |
+| `resolution.mechanism` | `http_get_hash` |
+| `resolution.query` | `GET <https URL> body_sha256 == <your draft's hash>` |
 | `resolves_at` | `time: <YYYY-MM-DD>T00:00:00Z` (the deadline) |
 | `expires_at` | `time: <deadline + 7 days>T00:00:00Z` (a one-week dispute window) |
 | `bond.attestation_id` | _your OrangeCheck attestation id_ |
@@ -42,7 +44,7 @@ The oldest, cleanest pledge shape. Pre-commit to the SHA-256 of a future artifac
 
 Reference shape pinned in [`examples/research-preregistration.json`](./examples/research-preregistration.json).
 
-To resolve at the deadline: stamp the actual draft via <https://stamp.ochk.io/create>, signer = same address. The pledge automatically classifies as `kept` once the stamp is on Nostr.
+To resolve: serve the draft at the URL by the deadline and keep it there. Any verifier fetches the URL, confirms `sha256(body) == hash`, and publishes a `kept` outcome. A stamp of the draft at <https://stamp.ochk.io/create> still records it, but it does not resolve the pledge.
 
 ### 2 — Bilateral SLA (`counterparty_signs` + `vote_resolves` dispute)
 

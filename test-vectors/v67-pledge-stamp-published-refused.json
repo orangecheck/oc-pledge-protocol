@@ -1,0 +1,47 @@
+{
+  "description": "v02's pledge (retired in 3.0.0). stamp_published is refused, however well formed its query: a stamp's time is its signer's claim, so no verifier can tell whether it met the deadline. A verifier MUST reject it with E_PLEDGE_MALFORMED, its cause E_RESOLUTION_NONDETERMINISTIC (SPEC §3.4.4)",
+  "kind": "malformed-input",
+  "inputs": {
+    "envelope": {
+      "v": 1,
+      "kind": "pledge",
+      "id": "e9a6f510b79793595e1e226df0aebe53218cd71c4ceb7aa21d4d701829e15f02",
+      "swearer": {
+        "address": "bc1qbob0000000000000000000000000000000000000",
+        "alg": "bip322"
+      },
+      "proposition": "I will publish a research preprint with content_hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 before 2026-09-01.",
+      "resolution": {
+        "mechanism": "stamp_published",
+        "query": "stamp(content_hash=sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, signer=bc1qbob0000000000000000000000000000000000000)"
+      },
+      "resolves_at": {
+        "time": "2026-09-01T00:00:00Z"
+      },
+      "expires_at": "2026-09-08T00:00:00Z",
+      "bond": {
+        "attestation_id": "2222222222222222222222222222222222222222222222222222222222222222",
+        "min_sats": 1000000,
+        "min_days": 90
+      },
+      "counterparty": null,
+      "dispute": {
+        "mechanism": null,
+        "params": null
+      },
+      "remediation": "breach_recorded",
+      "sworn_at": "2026-04-01T12:00:00Z",
+      "nonce": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1qbob0000000000000000000000000000000000000",
+        "value": "AAAA"
+      }
+    },
+    "canonical_message": "oc-pledge/v1\nswearer: bc1qbob0000000000000000000000000000000000000\nproposition: I will publish a research preprint with content_hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 before 2026-09-01.\nresolution:\n  mechanism: stamp_published\n  query: stamp(content_hash=sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855, signer=bc1qbob0000000000000000000000000000000000000)\nresolves_at:\n  time: 2026-09-01T00:00:00Z\nexpires_at: 2026-09-08T00:00:00Z\nbond:\n  attestation_id: 2222222222222222222222222222222222222222222222222222222222222222\n  min_sats: 1000000\n  min_days: 90\ncounterparty: null\ndispute:\n  mechanism: null\n  params: null\nremediation: breach_recorded\nsworn_at: 2026-04-01T12:00:00Z\nnonce: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
+  },
+  "expected": {
+    "error": "E_PLEDGE_MALFORMED",
+    "reason": "stamp_published is refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4)"
+  }
+}

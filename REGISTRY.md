@@ -15,7 +15,7 @@ The seven values in v2.0 are exhaustive. Adding an eighth is a spec change with 
 | `chain_state` | accepted | deterministic | v1.0 |
 | `counterparty_signs` | accepted | non-deterministic (requires named signature) | v1.0 |
 | `nostr_event_exists` | accepted | deterministic (modulo relay availability) | v1.0 |
-| `stamp_published` | accepted | deterministic | v1.0 |
+| `stamp_published` | refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4) | — | v1.0 |
 | `http_get_hash` | accepted | deterministic (modulo network conditions; majority-of-3 rule) | v1.0 |
 | `dns_record` | accepted | deterministic (multi-resolver) | v1.0 |
 | `vote_resolves` | accepted | deterministic (OC Vote tally is pure) | v1.0 |
@@ -125,7 +125,7 @@ For each mechanism, the canonical `evidence.witness` form is:
 | `chain_state` | `chain_height=<N> chain_hash=<64-hex>` |
 | `counterparty_signs` | `counterparty_sig=<base64 BIP-322>` |
 | `nostr_event_exists` | `nostr_event_id=<64-hex>` |
-| `stamp_published` | `nostr_event_id=<64-hex>` (the OC Stamp envelope's Nostr id) |
+| `stamp_published` | None: an outcome naming it is refused (SPEC §3.4.4). |
 | `http_get_hash` | `http_response_hash=<64-hex>` |
 | `dns_record` | `dns_response=<single-line canonical answer>` |
 | `vote_resolves` | `vote_poll_id=<64-hex>` |

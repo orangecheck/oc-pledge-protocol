@@ -10,6 +10,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - **§8 `linkedNow`, a linked wallet (optional).** `verifyBond` MAY accept an attestation by a wallet address linked to `swearer.address` under OC Attest `KEY-HOLDER.md` §8.1, a proposal: the link, asked about now, is to the swearer and its verdict is accept. No money is kept at an orangecheck account's identity address, so this is how its pledges carry a bond. The link is judged as of `now` in both bond checks, since `sworn_at` is the signer's claim. Additive: a verifier that does not read wallet links takes `linkedNow` as false and refuses such an attestation with `E_BOND_ADDRESS_MISMATCH`, as before. §2, §3.6, §9.2 and §10 say the same.
 - **Vectors** v64 (another address's attestation, `E_BOND_ADDRESS_MISMATCH`), v65 (a linked wallet) and v66 (a wallet linked to another identity). Bond vectors may now name `inputs.swearer_address`; without it the swearer is the attestation's address, as before.
+- **Vectors** v67–v77: v67 and v68 refuse a pledge and an outcome naming `stamp_published`; v69–v72 replace v12, v09, v24 and v28 on mechanisms a verifier accepts; v73–v76 refuse a time that names no real UTC second, and v77 accepts a leap day.
+
+### Changed
+
+- **§3.4.4 `stamp_published` is refused** until OC Stamp defines an anchor over the signed stamp. A stamp's `signed_at` is its signer's claim, so no verifier can tell whether a stamp met the deadline. A verifier refuses a pledge naming it with `E_PLEDGE_MALFORMED`, its cause `E_RESOLUTION_NONDETERMINISTIC`, and an outcome whose evidence names it with `E_OUTCOME_MALFORMED`. The value stays in the §3.4 set, so it is not `E_RESOLUTION_UNKNOWN`. §3.4.4 also states two rules for when the anchor exists: a stamp signed by the swearer or its agent does not resolve the pledge, and a verifier verifies each copy of a stamp before it groups them and counts an anchor over any verified copy by that copy's own digest. §1, §3.3, §3.6, §4.1, §4.3, §7.2, §10, §11 item 15, §12 and §14 say the same, and PROTOCOL Flow 1, RUNBOOK shape 1 and `examples/research-preregistration.json` (new id) resolve on `http_get_hash`.
+- **§0 a time names a real UTC second**: a month `01`–`12`, a day its month has, an hour `00`–`23`, and a minute and a second `00`–`59`, with no leap second. A verifier refuses any other time with the envelope's `E_*_MALFORMED` and never rolls it over, so `2026-02-30` is not `2026-03-02`. The time in a `nostr_event_exists` query follows the same rule (§3.4.3).
+
+### Removed
+
+- **Vectors** v02 (`stamp_published` pledge), v09 (its edge case), v12 (`stamp_published` outcome), v24 (a resolvable `stamp_published` pledge) and v28 (an empty nonce on a `stamp_published` pledge, refused now for its mechanism first). v67–v72 take their place.
 
 ## [2.0.0] — 2026-11-21
 

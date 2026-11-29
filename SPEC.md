@@ -15,6 +15,7 @@
 - Canonical JSON = UTF-8 encoded JSON with lexicographically sorted object keys, no insignificant whitespace, LF-terminated. See §6.
 - Canonical messages are hashed as UTF-8. JSON can carry a lone surrogate (an unpaired code unit in U+D800–U+DFFF), which UTF-8 cannot encode. A signer MUST NOT write one. An implementation building canonical bytes encodes each lone surrogate as U+FFFD (`EF BF BD`), as the WHATWG Encoding Standard's UTF-8 encoder does, so every implementation hashes the same bytes (vector `v37`).
 - ISO 8601 UTC means `YYYY-MM-DDTHH:MM:SSZ` (no fractional seconds, no offsets other than `Z`). Implementations MUST reject `+00:00`, `+00`, lowercased `z`, fractional-second forms, and any offset other than the literal capital-`Z` suffix in canonical-message contexts.
+- A time also names a real UTC second: a month `01`–`12`, a day its month has (February 29 only in a leap year: a year divisible by 4 and not by 100, or by 400), an hour `00`–`23`, and a minute and a second `00`–`59`. RFC 3339 allows second `60` for a leap second; this spec does not, since a verifier cannot know which minutes had one. A verifier refuses any other time with the envelope's `E_*_MALFORMED` and never rolls it over: `2026-02-30` is not `2026-03-02`, and `T24:00:00` is not the next midnight (vectors `v73`–`v77`). The time in a `nostr_event_exists` query (§3.4.3) follows the same rule.
 - Digits are ASCII `0`–`9` wherever this spec writes a number, a time, a block height or a hex string. A verifier refuses any other digit, such as U+0660–U+0669, with the envelope's `E_*_MALFORMED` (vector `v44`).
 - `sats` is an integer count of satoshis (100,000,000 sats = 1 BTC).
 - `block(N)` denotes the Bitcoin mainnet block at height `N`.
@@ -24,7 +25,7 @@
 
 - **Swearer** — the party making a pledge. Holds a Bitcoin address capable of BIP-322 signing. Signs the pledge canonical message. May also sign abandonment envelopes.
 - **Counterparty** — optional second party named in a bilateral pledge. Holds a Bitcoin address capable of BIP-322 signing. May sign outcome envelopes when `resolution.mechanism == counterparty_signs`.
-- **Resolver** — the party (or pure function) that publishes the outcome envelope. For deterministic mechanisms (`chain_state`, `nostr_event_exists`, `stamp_published`, `http_get_hash`, `dns_record`), the "resolver" is the literal string `deterministic` and any verifier with access to the same public state computes a byte-identical envelope. For `counterparty_signs`, the resolver is the named counterparty. For `vote_resolves`, the resolver is the OC Vote tally function applied to the pre-specified poll.
+- **Resolver** — the party (or pure function) that publishes the outcome envelope. For deterministic mechanisms (`chain_state`, `nostr_event_exists`, `http_get_hash`, `dns_record`), the "resolver" is the literal string `deterministic` and any verifier with access to the same public state computes a byte-identical envelope. For `counterparty_signs`, the resolver is the named counterparty. For `vote_resolves`, the resolver is the OC Vote tally function applied to the pre-specified poll.
 - **Verifier** — any party reading a pledge plus its outcome envelope to confirm authenticity, evidence, and state-machine classification. Never consults a proprietary endpoint; verification is a pure function of the envelopes plus public state.
 - **Directory** — a Nostr relay (or set of relays) that stores published pledge, outcome, and abandonment events for durable public discovery. Optional — envelopes MAY travel out-of-band.
 - **Agent** — optional. Under an [OC Agent](https://github.com/orangecheck/oc-agent-protocol) delegation with scope `pledge:create`, an agent MAY sign pledge envelopes on behalf of a principal. The pledge counts in the principal's public ledger, not the agent's. See §7.3.
@@ -116,11 +117,11 @@ The id covers the canonical message and nothing else. `via_delegation`, `agent_a
     "alg": "bip322"
   },
 
-  "proposition": "I will publish a research preprint with content_hash sha256:e3b0c4… before 2026-09-01.",
+  "proposition": "I will publish a research preprint with content_hash sha256:e3b0c4… at example.org before 2026-09-01.",
 
   "resolution": {
-    "mechanism": "stamp_published",
-    "query": "stamp(content_hash=sha256:e3b0c4…, signer=bc1q…)"
+    "mechanism": "http_get_hash",
+    "query": "GET https://example.org/preprint.pdf body_sha256 == e3b0c4…"
   },
 
   "resolves_at": { "time": "2026-09-01T00:00:00Z" } | { "block": 920000 },
@@ -157,7 +158,7 @@ The id covers the canonical message and nothing else. `via_delegation`, `agent_a
 
 ### 3.4 The resolution grammar
 
-Fixed at v1.0. Implementations MUST refuse pledges with a mechanism string outside this set with error `E_RESOLUTION_UNKNOWN`. Extensions are governed by [REGISTRY.md](./REGISTRY.md); v2.0 explicitly refuses `self_proof`.
+Fixed at v1.0. Implementations MUST refuse pledges with a mechanism string outside this set with error `E_RESOLUTION_UNKNOWN`. Extensions are governed by [REGISTRY.md](./REGISTRY.md); v2.0 explicitly refuses `self_proof`. `stamp_published` stays in the set and is refused until OC Stamp defines an anchor over the signed stamp (§3.4.4).
 
 #### 3.4.1 `chain_state`
 
@@ -194,17 +195,24 @@ Queries the form:
 kind=<N> author=<npub_or_hex> tag(<name>)=<value> created_at_before=<ISO 8601 UTC>
 ```
 
-Implementations MUST query at least two relays from the family default set (see NIP_ORANGECHECK_PLEDGE.md §relays). An event is considered to exist if any queried relay returns it AND its NIP-01 signature validates AND the named tag and timestamp constraint are satisfied. It is considered absent only at the read floor (§11 item 15). That floor rests on the write quorum, and the target here is a third party's event, so its guarantee holds only if that event's author published it to at least two of the relays verifiers ask.
+`created_at_before` names a real UTC second (§0); a query whose time names none is refused with `E_RESOLUTION_NONDETERMINISTIC`. Implementations MUST query at least two relays from the family default set (see NIP_ORANGECHECK_PLEDGE.md §relays). An event is considered to exist if any queried relay returns it AND its NIP-01 signature validates AND the named tag and timestamp constraint are satisfied. It is considered absent only at the read floor (§11 item 15). That floor rests on the write quorum, and the target here is a third party's event, so its guarantee holds only if that event's author published it to at least two of the relays verifiers ask.
 
-#### 3.4.4 `stamp_published`
+#### 3.4.4 `stamp_published` (refused)
 
-Queries the existence of a specific OC Stamp envelope. Grammar:
+`stamp_published` stays in the §3.4 set and is refused until OC Stamp defines an anchor over the signed stamp. Its grammar was:
 
 ```
 stamp(content_hash=<sha256:hex>, signer=<addr>)
 ```
 
-The verifier looks up matching OC Stamp kind-30083 events (per [OC Stamp SPEC §7](https://github.com/orangecheck/oc-stamp-protocol/blob/main/SPEC.md#7-nostr-directory-optional)) and validates each. The pledge resolves `kept` if at least one matching stamp is authentic AND its signed_at predates `pledge.resolves_at`. The verifier concludes that no matching stamp exists only at the read floor (§11 item 15).
+and its pledge resolved `kept` if a matching OC Stamp envelope (kind 30083, [OC Stamp SPEC §7](https://github.com/orangecheck/oc-stamp-protocol/blob/main/SPEC.md#7-nostr-directory-optional)) was authentic and its `signed_at` came before `pledge.resolves_at`. A stamp's `signed_at` is its signer's claim, and OC Stamp does not yet define an anchor that shows the signed stamp existed by a given block. So no verifier can tell whether a stamp met the deadline, and the rule gives no deterministic answer from public state.
+
+A verifier MUST refuse a pledge whose `resolution.mechanism` is `stamp_published`, however its query is written, with `E_PLEDGE_MALFORMED`, naming `E_RESOLUTION_NONDETERMINISTIC` as the cause (vector `v67`). It MUST refuse an outcome whose `evidence.mechanism` is `stamp_published` with `E_OUTCOME_MALFORMED` (vector `v68`). A signer MUST NOT make either.
+
+When OC Stamp defines that anchor, this section will say how a stamp meets a deadline, and two rules will hold:
+
+- A stamp signed by the swearer, or by the pledge's `agent_address`, does not resolve the pledge: it is the swearer's own assertion (§3.4.8).
+- Copies of one stamp can differ in the text of their signature. A verifier verifies each copy on its own before it groups them, and counts an anchor over any verified copy by that copy's own digest.
 
 #### 3.4.5 `http_get_hash`
 
@@ -262,7 +270,7 @@ When `via_delegation` is present (agent-signed pledge — see §7.3), the signat
 | `swearer.address` | MUST match `swearer:` in the canonical message. A bech32 address MUST be lowercase (§2, vector `v55`). |
 | `swearer.alg` | MUST equal `"bip322"` in v1. |
 | `proposition` | MUST equal the canonical message's `proposition:` value. Single line, ≤ 512 UTF-8 bytes. |
-| `resolution.mechanism` | MUST be one of the seven values in §3.4. |
+| `resolution.mechanism` | MUST be one of the seven values in §3.4, and not `stamp_published`, which is refused (§3.4.4). |
 | `resolution.query` | MUST match the grammar of the named mechanism. Single line, ≤ 1024 UTF-8 bytes. |
 | `resolves_at` | Exactly one of `{time}` or `{block}`. MUST NOT be both. |
 | `expires_at` | ISO 8601 UTC. MUST satisfy `expires_at >= resolves_at` when both are time-typed; for `block` resolution, MUST be a valid ISO timestamp at or after the expected wall-clock arrival of the resolves block. |
@@ -314,7 +322,7 @@ The `evidence.witness` line is mechanism-specific. Recommended canonical forms:
 |---|---|
 | `chain_state` | `chain_height=<N> chain_hash=<64-hex>` |
 | `nostr_event_exists` | `nostr_event_id=<64-hex>` |
-| `stamp_published` | `nostr_event_id=<64-hex>` (the OC Stamp envelope's Nostr id) |
+| `stamp_published` | None: an outcome naming it is refused (§3.4.4). |
 | `http_get_hash` | `http_response_hash=<64-hex>` |
 | `dns_record` | `dns_response=<single-line canonical answer>` |
 | `counterparty_signs` | `counterparty_sig=<base64 BIP-322>` |
@@ -357,7 +365,7 @@ A resolver MUST write `evidence.result` and `evidence.witness` each as one non-e
 |---|---|---|
 | `chain_state` | `"deterministic"` | `null`. Signature not required. |
 | `nostr_event_exists` | `"deterministic"` | `null`. |
-| `stamp_published` | `"deterministic"` | `null`. |
+| `stamp_published` | — | Refused (§3.4.4). |
 | `http_get_hash` | `"deterministic"` | `null`. |
 | `dns_record` | `"deterministic"` | `null`. |
 | `counterparty_signs` | `<counterparty.address>` | BIP-322 by counterparty over `outcome_id` (hex). |
@@ -513,9 +521,9 @@ OC Pledge composes with every other family primitive by design. None of the comp
 
 The `bond` block in every pledge is an OrangeCheck attestation reference plus minimum thresholds (§2). Verifiers MUST re-resolve via [`@orangecheck/sdk#verify`](https://github.com/orangecheck/oc-attest-protocol) and confirm `sats_bonded >= min_sats AND days_unspent >= min_days` at verification time, with `days_unspent` the age of the coins covering `min_sats` (§8; `verify(…, { coverSats: min_sats })`). Failure → `E_BOND_INSUFFICIENT_SATS`, `E_BOND_INSUFFICIENT_DAYS`, or `E_BOND_SPENT`.
 
-### 7.2 Stamp_published as resolution
+### 7.2 Stamp_published as resolution (refused)
 
-Pledges of the form "I will publish X by time T" use `resolution.mechanism = stamp_published`. The verifier looks up the named OC Stamp envelope via Nostr kind-30083 (per [OC Stamp SPEC §7](https://github.com/orangecheck/oc-stamp-protocol/blob/main/SPEC.md#7-nostr-directory-optional)). This is the canonical composition for content-publication pledges.
+Pledges of the form "I will publish X by time T" were meant to resolve on an OC Stamp envelope. That composition is refused until OC Stamp defines an anchor over the signed stamp (§3.4.4). Until then, a content-publication pledge names where the content will be served and its hash, with `http_get_hash` (§3.4.5).
 
 ### 7.3 Agent-signed pledges via OC Agent delegation
 
@@ -642,7 +650,7 @@ A **minimal verification** skips bond re-resolution (step 5) and mechanism re-ev
 | `E_PLEDGE_BAD_ID` | Reconstructed canonical message does not hash to declared `id`. |
 | `E_PLEDGE_BAD_SIG` | BIP-322 signature did not verify under `sig.pubkey` over hex `id`. |
 | `E_RESOLUTION_UNKNOWN` | `resolution.mechanism` not in §3.4 set. |
-| `E_RESOLUTION_NONDETERMINISTIC` | The chosen mechanism cannot produce a deterministic boolean from public state (e.g., a `self_proof` attempt or a malformed query string). |
+| `E_RESOLUTION_NONDETERMINISTIC` | The chosen mechanism cannot produce a deterministic boolean from public state (e.g., a `self_proof` attempt, a malformed query string, or `stamp_published`, §3.4.4). A verifier that refuses a pledge for it reports `E_PLEDGE_MALFORMED` and names this code as the cause (vector `v67`). |
 | `E_BOND_NOT_FOUND` | The named OrangeCheck attestation cannot be resolved. |
 | `E_BOND_ADDRESS_MISMATCH` | The attestation's address does not match `swearer.address`, and is not a wallet linked to it now (§8). |
 | `E_BOND_SPENT` | The bonded UTXO was spent at or before the verifier's clock. |
@@ -678,7 +686,7 @@ These restate cryptographic correctness conditions a conforming implementation M
 12. **Resolve the delegation of every agent-signed pledge.** A pledge carrying `via_delegation` MUST NOT verify unless the §7.3 chain was resolved as of the time of verification, including the OC Agent revocation check. A revocation feed that could not be queried is not an empty feed; the verifier MUST treat the delegation as unresolved.
 13. **Refuse an outcome or abandonment only for what binds it.** Refusing a signed outcome or abandonment leaves the pledge in its earlier state, so a verifier MUST NOT refuse one for a field that grants nothing: the length or emptiness of `evidence.result`, `evidence.witness` or `reason`, a line break in `evidence.witness` or `reason`, or a field the spec does not name (§3.7). It refuses a line break only where one would let another envelope produce the same bytes, which is a line feed in `evidence.result` (§4.1). Limits a signer keeps (§4.1, §5.1) are not limits a reader adds. A verifier MAY flag such a field; it still counts the envelope.
 14. **Verify each event before merging relay answers.** A verifier MUST verify each Nostr event under NIP-01 (its `id` is the SHA-256 of its serialized fields, and its `sig` verifies for its `pubkey`) before it merges or deduplicates answers across relays; an event that fails is dropped and never replaces another relay's copy, though the Nostr signature still grants nothing (`NIP_ORANGECHECK_PLEDGE.md` invariant 3).
-15. **Decide an absence only at the read floor.** A pledge's state can rest on an event not being there: no abandonment or no outcome keeps it pending or resolvable, or makes it `expired_unresolved` once `expires_at` passes; no counter-claim lets a counterparty's outcome stand (§4.4, §4.5); and a `nostr_event_exists` or `stamp_published` lookup that finds no matching event settles a deterministic outcome (§3.4.3, §3.4.4). A verifier MAY conclude that such an event is absent only when at least the read floor of the relays it asked answered in full, each read paged with `until` until a page came back shorter than the `limit` asked, and none of the relays it asked was cut off. The read floor is the number asked, less the write quorum of 2 (`NIP_ORANGECHECK_PLEDGE.md`, Relay selection), plus one, and never fewer than one: four of five. Otherwise the state is unchecked, never the one the absence would give.
+15. **Decide an absence only at the read floor.** A pledge's state can rest on an event not being there: no abandonment or no outcome keeps it pending or resolvable, or makes it `expired_unresolved` once `expires_at` passes; no counter-claim lets a counterparty's outcome stand (§4.4, §4.5); and a `nostr_event_exists` lookup that finds no matching event settles a deterministic outcome (§3.4.3). A verifier MAY conclude that such an event is absent only when at least the read floor of the relays it asked answered in full, each read paged with `until` until a page came back shorter than the `limit` asked, and none of the relays it asked was cut off. The read floor is the number asked, less the write quorum of 2 (`NIP_ORANGECHECK_PLEDGE.md`, Relay selection), plus one, and never fewer than one: four of five. Otherwise the state is unchecked, never the one the absence would give.
 
 ## 12. Registry for extensions
 
@@ -688,7 +696,7 @@ Brief summary of v2.0 registrations:
 
 | Field | Current values | Reserved for |
 |---|---|---|
-| `resolution.mechanism` | `chain_state`, `counterparty_signs`, `nostr_event_exists`, `stamp_published`, `http_get_hash`, `dns_record`, `vote_resolves` | Future: extension via PR with working integrator code (REGISTRY §extension) |
+| `resolution.mechanism` | `chain_state`, `counterparty_signs`, `nostr_event_exists`, `http_get_hash`, `dns_record`, `vote_resolves`; `stamp_published` is in the set and refused (§3.4.4) | Future: extension via PR with working integrator code (REGISTRY §extension) |
 | `dispute.mechanism` | `null`, `vote_resolves`, `named_oracle` | Future extensions per REGISTRY |
 | `remediation` | `breach_recorded` | Reserved (no slashing in v2.0; see WHY §H7) |
 | `swearer.alg` | `bip322` | Future: `bip340-schnorr-direct`, `pq-hybrid` |
@@ -711,10 +719,12 @@ A client is OC Pledge v2.0 compliant if and only if:
 - [ ] Canonicalizes envelopes per §6 (RFC 8785)
 - [ ] Refuses pledges with `resolution.mechanism` outside §3.4 with `E_RESOLUTION_UNKNOWN`
 - [ ] Refuses pledges with empty nonce with `E_PLEDGE_MALFORMED`
+- [ ] Refuses a pledge or outcome naming `stamp_published` (§3.4.4)
+- [ ] Refuses a time that names no real UTC second (§0)
 - [ ] Refuses a bech32 address in capitals in `swearer.address`, `counterparty`, `agent_address` or `resolved_by` (§2)
 - [ ] Re-resolves bonds against live chain state per §8 before trusting any pledge for consequential decisions
 - [ ] Implements the §4.4 state-machine transition as a pure function
-- [ ] Recomputes deterministic outcome evidence on-demand for §3.4.1, §3.4.3, §3.4.4, §3.4.5, §3.4.6 mechanisms
+- [ ] Recomputes deterministic outcome evidence on-demand for §3.4.1, §3.4.3, §3.4.5, §3.4.6 mechanisms
 - [ ] Verifies signature on `counterparty_signs` outcome envelopes against the named counterparty
 - [ ] Treats abandonment envelopes as `broken` in the public ledger, full stop (no honorable exit)
 - [ ] Never refuses an outcome or abandonment for a field that grants nothing (§11.13)

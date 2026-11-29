@@ -192,7 +192,7 @@ Implementations SHOULD publish each pledge / outcome / abandonment to at least t
 
 A client SHOULD keep publishing a pledge, an outcome (a counterparty's, or a swearer's counter-claim, SPEC §4.5) or an abandonment until at least two of the relays verifiers ask, each asked alone, serve back a copy that verifies, or every one of them does when verifiers ask fewer than two (the write quorum SPEC §11 item 15's read floor assumes), and SHOULD NOT report it as published until then.
 
-Verifiers MUST query at least two relays from the default set when resolving `nostr_event_exists` or `stamp_published` mechanisms (SPEC §3.4.3, §3.4.4). That is enough to find an event; concluding that none exists needs the read floor of SPEC §11 item 15.
+Verifiers MUST query at least two relays from the default set when resolving `nostr_event_exists` mechanisms (SPEC §3.4.3). That is enough to find an event; concluding that none exists needs the read floor of SPEC §11 item 15.
 
 ---
 
@@ -209,7 +209,7 @@ Kind 30078 is **addressable / parameter-replaceable**: relays replace prior even
 ## Composition with other OrangeCheck NIPs
 
 - **OrangeCheck attestations** (kind 30078, d-tag `<attestation_id>`) are referenced in every pledge's `bond` block. A verifier resolves the attestation against live chain state per the OrangeCheck NIP.
-- **OC Stamp envelopes** (kind 30083, co-claimed with OC Agent delegations under the disjoint `oc-stamp:` d-tag prefix) are referenced by `stamp_published` resolution. A verifier looks up the stamp via OC Stamp's discovery patterns.
+- **OC Stamp envelopes** (kind 30083, co-claimed with OC Agent delegations under the disjoint `oc-stamp:` d-tag prefix) were to be referenced by `stamp_published` resolution, which is refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4).
 - **OC Vote polls** (kinds 30080–30082) are referenced by `vote_resolves` resolution and `vote_resolves` dispute mechanisms. A verifier runs the OC Vote tally function per OC Vote SPEC.
 - **OC Agent delegations** (kind 30083) are referenced by `via_delegation` for agent-signed pledges. A verifier resolves the delegation per OC Agent SPEC §8.1.
 
