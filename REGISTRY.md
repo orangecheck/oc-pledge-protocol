@@ -8,7 +8,7 @@ The registry is governed by PR to this file. New entries require working integra
 
 ## 1. `resolution.mechanism`
 
-The seven values in v2.0 are exhaustive. Adding an eighth is a spec change with a `v` bump (SPEC §13).
+The seven values in v3.0 are exhaustive. Adding an eighth is a spec change with a `v` bump (SPEC §13).
 
 | Value | Status | Determinism | First introduced |
 |---|---|---|---|
@@ -22,7 +22,7 @@ The seven values in v2.0 are exhaustive. Adding an eighth is a spec change with 
 
 ### Refused mechanisms
 
-These are **explicitly refused** in v2.0. Implementations that encounter them MUST reject the pledge with `E_RESOLUTION_UNKNOWN` or `E_RESOLUTION_NONDETERMINISTIC`.
+These are **explicitly refused** in v3.0. Implementations that encounter them MUST reject the pledge with `E_RESOLUTION_UNKNOWN` or `E_RESOLUTION_NONDETERMINISTIC`.
 
 | Value | Refusal reason |
 |---|---|
@@ -80,7 +80,7 @@ The named oracle publishes a single outcome envelope with `outcome.resolved_by =
 | `auto_payout` | Requires custody and routing. |
 | `escrow_release` | Requires custody. |
 | `revocation` | Pledges cannot be revoked (WHY §H8). |
-| `pledge_chain_continuation` | v2.0 explicitly defers pledge chains (WHY §H10). |
+| `pledge_chain_continuation` | v3.0 explicitly defers pledge chains (WHY §H10). |
 
 ---
 
@@ -150,7 +150,7 @@ Speculative proposals (without working integrator code) are refused. The registr
 
 ## 8. Refused-by-design summary
 
-This is the consolidated list of mechanisms, remediations, and dispute paths the protocol **refuses** in v2.0. Implementations MUST reject pledges that attempt them.
+This is the consolidated list of mechanisms, remediations, and dispute paths the protocol **refuses** in v3.0. Implementations MUST reject pledges that attempt them.
 
 | Refused | Where refused | Why |
 |---|---|---|

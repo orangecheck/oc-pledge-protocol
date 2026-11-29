@@ -1,7 +1,7 @@
-# OC Pledge Protocol v2.0 — Specification
+# OC Pledge Protocol v3.0 — Specification
 
 **Status:** Draft (the dispute rules in §4.3–§4.5 changed on 2026-10-29, and §2 gave each address one spelling on 2026-11-03; see CHANGELOG)
-**Date:** 2026-11-21 (v1.0: 2026-05)
+**Date:** 2026-11-29 (v1.0: 2026-05)
 **Related:** [OrangeCheck](https://ochk.io/docs/attest) (identity + stake), [OC Lock v2](https://github.com/orangecheck/oc-lock-protocol) (private envelopes), [OC Stamp v1](https://github.com/orangecheck/oc-stamp-protocol) (content attestation), [OC Vote v1](https://github.com/orangecheck/oc-vote-protocol) (offline-tallyable polls), [OC Agent v1](https://github.com/orangecheck/oc-agent-protocol) (delegated authority)
 
 ---
@@ -85,7 +85,7 @@ The `resolution.query` string is a single line in the deterministic grammar of t
 
 The `nonce` field is **non-optional**. It is exactly 32 lowercase hex characters (16 random bytes). Empty or missing nonces MUST be rejected at envelope-construction time with error `E_PLEDGE_MALFORMED`. The nonce prevents two identical pledges (same proposition, same swearer, same deadline) from producing the same `pledge_id`.
 
-The literal string `breach_recorded` on the `remediation` line is fixed in v2.0. There is no `slashing` value, no `payout` value, no `escrow_release` value. The remediation is, and only is, that the broken pledge is recorded against the swearer's address in the public ledger. Future versions MAY extend this field through the registry (see [REGISTRY.md](./REGISTRY.md)).
+The literal string `breach_recorded` on the `remediation` line is fixed in v3.0. There is no `slashing` value, no `payout` value, no `escrow_release` value. The remediation is, and only is, that the broken pledge is recorded against the swearer's address in the public ledger. Future versions MAY extend this field through the registry (see [REGISTRY.md](./REGISTRY.md)).
 
 ### 3.2 Pledge id
 
@@ -158,7 +158,7 @@ The id covers the canonical message and nothing else. `via_delegation`, `agent_a
 
 ### 3.4 The resolution grammar
 
-Fixed at v1.0. Implementations MUST refuse pledges with a mechanism string outside this set with error `E_RESOLUTION_UNKNOWN`. Extensions are governed by [REGISTRY.md](./REGISTRY.md); v2.0 explicitly refuses `self_proof`. `stamp_published` stays in the set and is refused until OC Stamp defines an anchor over the signed stamp (§3.4.4).
+Fixed at v1.0. Implementations MUST refuse pledges with a mechanism string outside this set with error `E_RESOLUTION_UNKNOWN`. Extensions are governed by [REGISTRY.md](./REGISTRY.md); v3.0 explicitly refuses `self_proof`. `stamp_published` stays in the set and is refused until OC Stamp defines an anchor over the signed stamp (§3.4.4).
 
 #### 3.4.1 `chain_state`
 
@@ -280,7 +280,7 @@ When `via_delegation` is present (agent-signed pledge — see §7.3), the signat
 | `counterparty` | Bitcoin address or null. Required non-null when `resolution.mechanism == counterparty_signs`. MUST NOT be the string `"null"`: the canonical message writes null as `null`, so that string would sign the same bytes as no counterparty, and a copy could swap one for the other under the same id. Signers and verifiers refuse it with `E_PLEDGE_MALFORMED` (vector `v42`). A bech32 address MUST be lowercase (§2, vector `v57`). |
 | `dispute.mechanism` | null, `"vote_resolves"`, or `"named_oracle"`. Not the string `"null"`, for the same reason as `counterparty` (vector `v45`). |
 | `dispute.params` | Single-line canonical params string for the dispute mechanism, or null. MUST NOT be the string `"null"`, for the same reason as `counterparty` (vector `v43`). |
-| `remediation` | MUST equal `"breach_recorded"` in v2.0. |
+| `remediation` | MUST equal `"breach_recorded"` in v3.0. |
 | `sworn_at` | ISO 8601 UTC. The swearer's claim of signing time. Not load-bearing for resolution; the resolution mechanism's witness is. |
 | `nonce` | 32 lowercase hex chars. MUST be non-empty. SHOULD be uniformly random. |
 | `via_delegation` | Optional 64-hex OC Agent delegation id. If present, `sig` is produced by `agent_address`, and the verifier follows the agent-delegation verification path (§7.3). |
@@ -485,7 +485,7 @@ The swearer MUST write a `reason` that is one non-empty line of at most 280 UTF-
 | `pledge_id` | MUST be a known, swearer-signed pledge id. |
 | `abandoned_at` | ISO 8601 UTC. MUST satisfy `abandoned_at >= pledge.sworn_at` and SHOULD satisfy `abandoned_at < pledge.resolves_at_normalized` (an abandonment after `resolves_at` is still accepted but is informationally redundant — the outcome envelope path is the canonical way to record post-resolution outcomes). |
 | `reason` | String. Informational only; does not change the ledger classification. A signer MUST write one non-empty line of at most 280 UTF-8 bytes; a verifier refuses only a `reason` that is not a string (§5.1). |
-| `sig.pubkey` | MUST equal the original pledge's `swearer.address`. Agents MAY NOT publish abandonments under v2.0; abandonment is principal-only. |
+| `sig.pubkey` | MUST equal the original pledge's `swearer.address`. Agents MAY NOT publish abandonments under v3.0; abandonment is principal-only. |
 | `sig.value` | MUST verify under BIP-322 over the hex-encoded `abandonment_id`. |
 
 ### 5.4 Why no honorable exit
@@ -547,7 +547,7 @@ The pledge counts in the **principal's** public ledger, not the agent's. Verifie
 
 Run steps 1–5 as of the time of verification, `now`, not as of `sworn_at`. The delegation MUST be in force at `now`: `delegation.expires_at > now`, and no valid OC Agent revocation of it in effect at or before `now`. The agent chooses `sworn_at`, so a delegation that has since expired or been revoked MUST NOT let it date a pledge back into its window. A verifier MAY audit a past pledge as of its own `sworn_at`, to show it in a history. It MUST then say that the time is the signer's claim: a v1 pledge carries nothing that anchors `sworn_at`.
 
-Agents MUST NOT publish abandonment envelopes in v2.0. Abandonment is principal-only.
+Agents MUST NOT publish abandonment envelopes in v3.0. Abandonment is principal-only.
 
 Scope grammar for `pledge:create` (extension to OC Agent's scope grammar, coordinated via REGISTRY.md):
 
@@ -673,7 +673,7 @@ A **minimal verification** skips bond re-resolution (step 5) and mechanism re-ev
 These restate cryptographic correctness conditions a conforming implementation MUST satisfy. SECURITY.md elaborates with attack scenarios.
 
 1. **Reconstruct the canonical message before trusting the declared `id`.** Implementations MUST compute `H(canonical_message)` from the canonical-message inputs and compare to `envelope.id`. Accepting a declared `id` without reconstruction allows attackers to swap signed content.
-2. **Verify `sig.value` before trusting envelope contents.** No exceptions in v2.0.
+2. **Verify `sig.value` before trusting envelope contents.** No exceptions in v3.0.
 3. **Re-resolve every bond.** Implementations MUST run §8 `verifyBond` against live chain state. Trusting a stale OrangeCheck snapshot allows bond-draining attacks.
 4. **Recompute deterministic outcome evidence on-demand.** A verifier presented with a deterministic outcome envelope SHOULD recompute the witness from public state and confirm byte-identity. Persisting only the envelope (without recomputation) is acceptable for archival; consequential decisions MUST recompute. A deterministic outcome carries no signature, so anyone can publish one: until it is recomputed it is a claim, and a verifier that has not recomputed it MUST NOT present the §4.4 state it produces as final.
 5. **Reject envelopes with stale or mismatched `sworn_at`.** Verifiers MAY reject pledges whose `sworn_at` is outside their tolerance window relative to `now()`. Nothing else bounds it: `sworn_at` is the signer's claim, so it orders a ledger but decides no authority (§7.3).
@@ -692,13 +692,13 @@ These restate cryptographic correctness conditions a conforming implementation M
 
 See [REGISTRY.md](./REGISTRY.md) for the authoritative registry of mechanism strings, dispute-mechanism strings, scope grammar extensions for OC Agent integration, and the formal refusal of `self_proof`.
 
-Brief summary of v2.0 registrations:
+Brief summary of v3.0 registrations:
 
 | Field | Current values | Reserved for |
 |---|---|---|
 | `resolution.mechanism` | `chain_state`, `counterparty_signs`, `nostr_event_exists`, `http_get_hash`, `dns_record`, `vote_resolves`; `stamp_published` is in the set and refused (§3.4.4) | Future: extension via PR with working integrator code (REGISTRY §extension) |
 | `dispute.mechanism` | `null`, `vote_resolves`, `named_oracle` | Future extensions per REGISTRY |
-| `remediation` | `breach_recorded` | Reserved (no slashing in v2.0; see WHY §H7) |
+| `remediation` | `breach_recorded` | Reserved (no slashing in v3.0; see WHY §H7) |
 | `swearer.alg` | `bip322` | Future: `bip340-schnorr-direct`, `pq-hybrid` |
 | `sig.alg` | `bip322` | Same as `swearer.alg` |
 
@@ -706,11 +706,11 @@ Brief summary of v2.0 registrations:
 
 `envelope.v` is an integer. It changes only when the envelope's shape or canonical bytes change, and clients MUST reject envelopes whose `v` they do not support. A rule that refuses envelopes the previous text accepted, without changing their shape, is a major spec version and keeps `v`: 2.0.0 keeps `v` at `1`. Minor additions (new optional registry values, new evidence witness shapes for new mechanisms) are handled by unknown-field tolerance (§3.7).
 
-v1.0 is the first stable release of OC Pledge. The repository's initial commit drop was published as v0.1.0-alpha (2026-04) and incremented through implementation conformance + the cross-impl test-vector battery before reaching this stable cut. v2.0.0 (2026-11-21) is a major release: it refuses, or reads differently, some envelopes 1.0.0 accepted, as the CHANGELOG lists. The dispute rules (§4.3–§4.5) changed on 2026-10-29, and the spec is marked Draft again until implementations conform to them.
+v1.0 is the first stable release of OC Pledge. The repository's initial commit drop was published as v0.1.0-alpha (2026-04) and incremented through implementation conformance + the cross-impl test-vector battery before reaching this stable cut. v2.0.0 (2026-11-21) is a major release: it refuses, or reads differently, some envelopes 1.0.0 accepted, as the CHANGELOG lists. v3.0.0 (2026-11-29) refuses `stamp_published` (§3.4.4) and any time that names no real UTC second (§0). The dispute rules (§4.3–§4.5) changed on 2026-10-29, and the spec is marked Draft again until implementations conform to them.
 
 ## 14. Compliance checklist
 
-A client is OC Pledge v2.0 compliant if and only if:
+A client is OC Pledge v3.0 compliant if and only if:
 
 - [ ] Produces canonical messages byte-for-byte per §3.1, §4.1, §5.1 for identical inputs
 - [ ] Computes `pledge_id`, `outcome_id`, `abandonment_id` as `H(canonical_message)` and serializes as 64 lowercase hex chars
@@ -735,7 +735,7 @@ A client is OC Pledge v2.0 compliant if and only if:
 
 ## 15. Future work (non-normative)
 
-v2.0 explicitly does NOT solve:
+v3.0 explicitly does NOT solve:
 
 - **Aggregated reputation scores.** Public-ledger queries (`pledges_sworn`, `outcomes_for`, `bond_in_flight`) ship as raw metrics; no canonical scoring function. Platforms compose their own policies. See WHY §H6.
 - **Slashing-based remediation.** No HTLC, no covenant, no escrow. Bond enforcement is by public exposure only. See WHY §H7.
@@ -743,7 +743,7 @@ v2.0 explicitly does NOT solve:
 - **Pledge chains** (one pledge whose outcome is the predicate of another). Composable in principle; deferred from v1.0 to keep the state machine flat. See WHY §H10.
 - **Revocation.** A sworn pledge cannot be unsworn. Abandonment (§5) is the only graceful-exit primitive. See WHY §H8.
 - **Receipt-freeness for vote_resolves disputes.** Inherits OC Vote v1's posture; secret-ballot dispute resolution is feasible but deferred.
-- **Extension mechanisms outside the §3.4 registry.** REGISTRY.md governs new mechanism strings; v2.0 explicitly refuses `self_proof` and any free-text "trust me" proofs.
+- **Extension mechanisms outside the §3.4 registry.** REGISTRY.md governs new mechanism strings; v3.0 explicitly refuses `self_proof` and any free-text "trust me" proofs.
 - **Post-quantum authenticity.** secp256k1 and SHA-256 both have finite lifetimes against sufficiently large quantum computers.
 
 ## 16. IANA / external identifiers

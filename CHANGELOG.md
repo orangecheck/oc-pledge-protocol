@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [3.0.0] — 2026-11-29
+
+**Major release.** 3.0.0 refuses these pledges and outcomes that 2.0.0's text accepted:
+
+- a pledge whose `resolution.mechanism` is `stamp_published`, and an outcome whose `evidence.mechanism` is (§3.4.4);
+- a time that names no real UTC second: a month outside `01`–`12`, a day its month does not have, hour `24`, minute `60` or second `60` (§0), in any time field or in a `nostr_event_exists` query (§3.4.3).
+
+It also accepts a bond from a wallet linked to the swearer (§8 `linkedNow`), which a verifier that does not read wallet links may still refuse, as before. No envelope's fields or canonical message format change, so `v` stays `1` (§13).
+
 ### Added
 
 - **§8 `linkedNow`, a linked wallet (optional).** `verifyBond` MAY accept an attestation by a wallet address linked to `swearer.address` under OC Attest `KEY-HOLDER.md` §8.1, a proposal: the link, asked about now, is to the swearer and its verdict is accept. No money is kept at an orangecheck account's identity address, so this is how its pledges carry a bond. The link is judged as of `now` in both bond checks, since `sworn_at` is the signer's claim. Additive: a verifier that does not read wallet links takes `linkedNow` as false and refuses such an attestation with `E_BOND_ADDRESS_MISMATCH`, as before. §2, §3.6, §9.2 and §10 say the same.
