@@ -31,10 +31,10 @@ Both SDKs cover **SPEC §9.1 steps 1–7 plus step 9**, since `@orangecheck/pled
 
 What's still consumer-side after this revision:
 
-- **Step 8 — deterministic mechanism re-evaluation against public state.** The seven `resolution.mechanism` grammars are validated at the regex level (`validate_resolution_query`); actual chain / Nostr / HTTP / DNS / Vote evaluation against the predicate is left to consumers. The hosted surfaces don't run step 8 themselves; they rely on a published outcome envelope being on Nostr (which the §4.4 state machine then incorporates) for the resolved verdict to surface.
+- **Step 8 — deterministic mechanism re-evaluation against public state.** The six canonical `resolution.mechanism` grammars are validated at the regex level (`validate_resolution_query`), and `stamp_published` is refused however its query is written (SPEC §3.4.4); actual chain / Nostr / HTTP / DNS / Vote evaluation against the predicate is left to consumers. The hosted surfaces don't run step 8 themselves; they rely on a published outcome envelope being on Nostr (which the §4.4 state machine then incorporates) for the resolved verdict to surface.
 - **`http_get_hash` majority-of-three and `dns_record` multi-resolver agreement** (SPEC §3.4.5, §3.4.6). The SDKs validate query shape only; consumers ship the resolver discipline at outcome-publication time.
 
-Cross-impl conformance is gated in CI (`oc-packages/.github/workflows/packages.yml::conformance`): every PR runs both SDKs against the live `oc-pledge-protocol/test-vectors/` and fails if either drifts. The set holds 58 vectors.
+Cross-impl conformance is gated in CI (`oc-packages/.github/workflows/packages.yml::conformance`): every PR runs both SDKs against the live `oc-pledge-protocol/test-vectors/` and fails if either drifts. The set holds 72 vectors.
 
 ## Threat model
 
