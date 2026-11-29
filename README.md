@@ -8,7 +8,7 @@ A pledge proves four things at once:
 
 1. **Authorship** — a specific Bitcoin address signed this exact proposition (BIP-322).
 2. **Bond** — the swearer committed sats × days unspent via an [OrangeCheck](https://ochk.io/docs/attest) attestation. Funds never move; the bond is a public commitment, not custody.
-3. **Resolution mechanism** — one of seven deterministic mechanisms over public state (Bitcoin chain, Nostr events, OC Stamp envelopes, HTTP hashes, DNS records, OC Vote tallies, or counterparty BIP-322 signatures).
+3. **Resolution mechanism** — one of six mechanisms over public state (Bitcoin chain, Nostr events, HTTP hashes, DNS records, OC Vote tallies, or counterparty BIP-322 signatures). A seventh, OC Stamp envelopes (`stamp_published`), is refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4).
 4. **Public ledger** — the kept-or-broken outcome attaches to the swearer's address forever, queryable by any verifier.
 
 Strip any of those and the system degrades to a notary, an escrow, or a token-gated attestation. The combination is what makes OC Pledge Bitcoin-load-bearing and not substitutable on Ed25519.
@@ -44,7 +44,7 @@ This repository is the **normative protocol specification**. No code lives here 
 | [`NIP_ORANGECHECK_PLEDGE.md`](./NIP_ORANGECHECK_PLEDGE.md) | The Nostr wire format. Three d-tag namespaces under kind 30078. |
 | [`REGISTRY.md`](./REGISTRY.md) | Authoritative registry of mechanism strings, dispute mechanisms, scope grammar extensions. Refuses `self_proof`, `slashing`, etc. |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Version history. |
-| [`test-vectors/`](./test-vectors/) | 58 cross-implementation conformance fixtures. Real SHA-256 ids; round-trip verified at authoring time. |
+| [`test-vectors/`](./test-vectors/) | 72 cross-implementation conformance fixtures. Real SHA-256 ids; round-trip verified at authoring time. |
 | [`examples/`](./examples/) | Three minimal envelope examples: research preregistration, SLA, OSS delivery. |
 
 ## Reference implementation

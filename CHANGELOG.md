@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+- **Prose:** PROTOCOL.md, README.md and WHY.md count the six mechanisms a pledge can resolve by. `stamp_published` stays in the §3.4 set and is refused (§3.4.4). README.md's file table counts the 72 vectors its test-vectors section does.
+
 ## [3.0.0] — 2026-11-29
 
 **Major release.** 3.0.0 refuses these pledges and outcomes that 2.0.0's text accepted:

@@ -19,7 +19,7 @@ The other five primitives cover **present-state declarations**: am, whisper, dec
 | OSF preregistration            | ✓                  | ✗              | ✓          | ✗ (free-text)      | ✗ (registrar)         | ✗                  |
 | GitHub release SLA / npm OWN   | ✓                  | ✗              | ✓          | ~                  | ✗                     | ✗                  |
 | C2PA Content Credentials       | ✗                  | ✗              | ✓          | ~                  | ✗ (CA)                | ~                  |
-| **OC Pledge**                  | ✓                  | ✓ (OC bond)    | ✓          | ✓ (7 mechanisms)   | ✓ (BIP-322 only)      | ✓                  |
+| **OC Pledge**                  | ✓                  | ✓ (OC bond)    | ✓          | ✓ (6 mechanisms)   | ✓ (BIP-322 only)      | ✓                  |
 
 The seven columns are not aesthetics. They are architectural load-bearing properties. Forward commitment is the verb itself. Bitcoin bonding is the only credibly-neutral economic stake on the open internet. No-custody is the line between sovereignty and intermediation. Machine-resolvability is what distinguishes a pledge from a free-text "trust me." Sovereignty is the absence of an issuer. Offline-verifiability is what kills vendor lock-in for good.
 

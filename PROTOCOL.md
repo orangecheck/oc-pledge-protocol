@@ -15,7 +15,7 @@ That is the user story OC Pledge serves. It sounds simple. Every adjacent system
 - **GitHub release SLAs / npm OWNERS** give you a soft commitment, but no economic stake and no machine-verifiable resolution.
 - **Snapshot / Helios voting** solves a different verb (group preference, not individual commitment).
 
-OC Pledge makes the boring choice: **bond your stake with the OrangeCheck attestation you already have, sign a canonical proposition with the Bitcoin wallet you already own, point the resolution at one of seven mechanisms whose outcome is a pure function of public state, and let any verifier classify the result offline forever.**
+OC Pledge makes the boring choice: **bond your stake with the OrangeCheck attestation you already have, sign a canonical proposition with the Bitcoin wallet you already own, point the resolution at one of six mechanisms whose outcome is a pure function of public state, and let any verifier classify the result offline forever.**
 
 ## The mental model
 
@@ -397,7 +397,7 @@ A unilateral force-default to `broken` would let the counterparty grief Carol by
 
 | System                 | Forward commitment | Bond | No custody | Machine-resolvable | Sovereign | Offline-verifiable |
 |------------------------|:------------------:|:----:|:----------:|:------------------:|:---------:|:------------------:|
-| **OC Pledge**          | ✓                  | ✓ (sats×days) | ✓     | ✓ (7 mechanisms)   | ✓ (BIP-322) | ✓                |
+| **OC Pledge**          | ✓                  | ✓ (sats×days) | ✓     | ✓ (6 mechanisms)   | ✓ (BIP-322) | ✓                |
 | OSF preregistration    | ✓                  | ✗    | ✓          | ✗ (free-text)      | ✗ (registrar) | ✗              |
 | EAS attestations       | ✓                  | ✗    | ~          | ✓                  | ✗ (token-gated) | ✗ (RPC)       |
 | Multi-sig escrow / HTLC| ✓                  | ✓    | ✗          | ✓                  | ~         | ✓                  |
