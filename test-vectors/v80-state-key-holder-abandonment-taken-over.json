@@ -1,0 +1,66 @@
+{
+  "description": "state machine with key holders checked (SPEC §9.1 steps 4 and 7) — the v26 pledge and abandonment, the swearer's key taken over from orangecheck: both are accepted with no evidence, so the pledge is broken",
+  "kind": "state-transition",
+  "inputs": {
+    "pledge_id": "c08d3ef9031a89b3274180c27bf4f8df5e72e65b14d2f537266f0742fa2dacc7",
+    "pledge": {
+      "swearer": "bc1qalice000000000000000000000000000000000",
+      "proposition": "I will not spend the bonded UTXO before block 920000.",
+      "resolution": {
+        "mechanism": "chain_state",
+        "query": "address(bc1qalice000000000000000000000000000000000).utxo_count >= 1 AND address(bc1qalice000000000000000000000000000000000).balance >= 500000"
+      },
+      "resolves_at": {
+        "block": 920000
+      },
+      "expires_at": "2026-12-31T00:00:00Z",
+      "bond": {
+        "attestation_id": "1111111111111111111111111111111111111111111111111111111111111111",
+        "min_sats": 500000,
+        "min_days": 180
+      },
+      "counterparty": null,
+      "dispute": {
+        "mechanism": null,
+        "params": null
+      },
+      "remediation": "breach_recorded",
+      "sworn_at": "2026-04-24T18:30:00Z",
+      "nonce": "0123456789abcdef0123456789abcdef"
+    },
+    "outcome_envelope": null,
+    "abandonment_envelope": {
+      "pledge_id": "c08d3ef9031a89b3274180c27bf4f8df5e72e65b14d2f537266f0742fa2dacc7",
+      "abandoned_at": "2026-08-01T12:00:00Z",
+      "reason": "discovered I needed to spend the bonded utxo for an emergency; admitting break rather than hiding"
+    },
+    "now": "2026-08-02T00:00:00Z"
+  },
+  "expected": {
+    "state": "broken"
+  },
+  "key_holder_check": {
+    "pledge": {
+      "signer": "bc1qalice000000000000000000000000000000000",
+      "keys_vector": "ks02",
+      "evidence": {},
+      "verdict": {
+        "accept": true,
+        "reason": "ambiguous_window"
+      }
+    },
+    "abandonment": {
+      "signer": "bc1qalice000000000000000000000000000000000",
+      "keys_vector": "ks02",
+      "evidence": {},
+      "verdict": {
+        "accept": true,
+        "reason": "ambiguous_window"
+      }
+    },
+    "expected": {
+      "state": "broken"
+    },
+    "note": "keys-v1 ks02 is a takeover. No pledge or abandonment carries an anchored time, so each is accepted whenever it was signed (KEY-HOLDER.md §10). Judging needs each signer's key-holder records, so the vector supplies the verdict OC Attest KEY-HOLDER.md §8 gives for each signature, with no evidence (SPEC §11 item 16), as v65 supplies a wallet link's verdict. keys_vector (with keys_case where that vector holds several inputs) names the vector in oc-packages keys/test-vectors/keys-v1.json whose records give it, so a checker can recompute it. Addresses are labels: the verdict, not the label, decides. `expected` above is the result for a verifier that does not check key holders."
+  }
+}

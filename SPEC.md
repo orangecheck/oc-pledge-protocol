@@ -373,6 +373,8 @@ A resolver MUST write `evidence.result` and `evidence.witness` each as one non-e
 
 A `resolved_by` address is written in the one spelling of §2: a bech32 address in capitals is refused with `E_OUTCOME_MALFORMED` (vector `v58`).
 
+A verifier that checks key holders also judges a signed outcome's signature for `resolved_by` under OC Attest KEY-HOLDER.md §8 (§9.1 step 6, §11 item 16).
+
 Under `counterparty_signs` the swearer MAY also publish an outcome envelope, `resolved_by` the swearer's address and signed by the swearer over `outcome_id`: a **counter-claim** (§4.5). It can contradict the counterparty's outcome; it never settles the pledge by itself. An outcome envelope from anyone else is not an outcome for this pledge.
 
 For deterministic outcomes, **any verifier with access to the same public state computes a byte-identical envelope**. Two verifiers producing different outcome envelopes for the same pledge means at least one is operating on different public state. The protocol resolves this by majority across at least three independent computations for deterministic mechanisms; see §10.
@@ -486,7 +488,7 @@ The swearer MUST write a `reason` that is one non-empty line of at most 280 UTF-
 | `abandoned_at` | ISO 8601 UTC. MUST satisfy `abandoned_at >= pledge.sworn_at` and SHOULD satisfy `abandoned_at < pledge.resolves_at_normalized` (an abandonment after `resolves_at` is still accepted but is informationally redundant — the outcome envelope path is the canonical way to record post-resolution outcomes). |
 | `reason` | String. Informational only; does not change the ledger classification. A signer MUST write one non-empty line of at most 280 UTF-8 bytes; a verifier refuses only a `reason` that is not a string (§5.1). |
 | `sig.pubkey` | MUST equal the original pledge's `swearer.address`. Agents MAY NOT publish abandonments under v3.0; abandonment is principal-only. |
-| `sig.value` | MUST verify under BIP-322 over the hex-encoded `abandonment_id`. |
+| `sig.value` | MUST verify under BIP-322 over the hex-encoded `abandonment_id`. A verifier that checks key holders also judges it under OC Attest KEY-HOLDER.md §8 (§9.1 step 7, §11 item 16). |
 
 ### 5.4 Why no honorable exit
 
@@ -621,14 +623,14 @@ Given pledge envelope `P`, optional outcome envelope `O`, optional abandonment e
 1. **Version check.** `P.v == 1` else `E_UNSUPPORTED_VERSION`. Same for `O` and `A`.
 2. **Shape check.** Required fields present and typed (§3.6, §4.2, §5.3); else `E_PLEDGE_MALFORMED`, `E_OUTCOME_MALFORMED`, or `E_ABANDONMENT_MALFORMED`. Length limits apply to a pledge's `proposition` and `resolution.query` (§3.1); an outcome's evidence and an abandonment's reason are not refused for their length, for being empty, or for a line break, except a line feed in `evidence.result` (§4.1, §5.1).
 3. **Pledge canonical consistency.** Reconstruct canonical message from `P`'s fields. `H(canonical) == P.id`? Else `E_PLEDGE_BAD_ID`.
-4. **Pledge signature.** Verify `P.sig.value` per §3.5. Account for the agent path (§7.3) when `via_delegation` is present. Else `E_PLEDGE_BAD_SIG`.
+4. **Pledge signature.** Verify `P.sig.value` per §3.5. Account for the agent path (§7.3) when `via_delegation` is present. Else `E_PLEDGE_BAD_SIG`. A verifier that checks key holders (§11 item 16) then judges that signature under OC Attest KEY-HOLDER.md §8 for the address it verified under, `swearer.address` or `agent_address`, with no evidence. A refusal → `E_PLEDGE_KEY_HOLDER_REFUSED`. Records that could not be read leave the state unchecked (§11 item 15).
 5. **Bond.** Run §8 `verifyBond(P, now, chain)`.
-6. **Outcome (if present).** Reconstruct canonical, check id, verify signature (if required by mechanism per §4.3). Else `E_OUTCOME_*`.
-7. **Abandonment (if present).** Reconstruct canonical, check id, verify signature. Else `E_ABANDONMENT_*`.
+6. **Outcome (if present).** Reconstruct canonical, check id, verify signature (if required by mechanism per §4.3). Else `E_OUTCOME_*`. A verifier that checks key holders judges a signed outcome's signature for `resolved_by` with no evidence: an outcome whose signature it refuses fails with `E_OUTCOME_KEY_HOLDER_REFUSED` and is ignored for classification (§11 item 10), and one whose signer's records could not be read leaves the state unchecked.
+7. **Abandonment (if present).** Reconstruct canonical, check id, verify signature. Else `E_ABANDONMENT_*`. A verifier that checks key holders judges its signature for `swearer.address` with no evidence, as in step 6: refused, it fails with `E_ABANDONMENT_KEY_HOLDER_REFUSED` and is ignored for classification; unread, the state is unchecked.
 8. **Mechanism re-evaluation.** For deterministic mechanisms, verifier MAY recompute the outcome envelope from public state and confirm byte-identity with `O`. Mismatch → `E_OUTCOME_EVIDENCE_MISMATCH`.
 9. **State classification.** Run §4.4 transition function. Return the resulting state.
 
-A **minimal verification** skips bond re-resolution (step 5) and mechanism re-evaluation (step 8). This is appropriate for offline previews; verifiers attaching consequential weight to the result MUST run full verification.
+A **minimal verification** skips bond re-resolution (step 5) and mechanism re-evaluation (step 8). This is appropriate for offline previews; verifiers attaching consequential weight to the result MUST run full verification. A minimal verification MAY also skip the key-holder checks of steps 4, 6 and 7, and then MUST NOT report key holders as checked.
 
 ### 9.2 What verification guarantees
 
@@ -637,6 +639,7 @@ A **minimal verification** skips bond re-resolution (step 5) and mechanism re-ev
 | `E_PLEDGE_BAD_ID` | The canonical message reconstructs to the declared id. |
 | `E_PLEDGE_BAD_SIG` | The holder of `swearer.address` (or `agent_address` under §7.3) authorized the canonical message. |
 | `E_BOND_*` | The bond is the swearer's, or a wallet's linked to the swearer now, and meets `min_sats` and `min_days` at verification time. |
+| `E_PLEDGE_KEY_HOLDER_REFUSED` (when checked, §11 item 16) | By the records the verifier read, the key that signed the pledge is not one orangecheck holds. A pledge carries no anchored time, so one signed by a key taken over from orangecheck is accepted whenever it was signed (KEY-HOLDER.md §10). |
 | `E_OUTCOME_BAD_SIG` | The named resolver signed the outcome (where required). |
 | `E_OUTCOME_EVIDENCE_MISMATCH` | The deterministic mechanism's evidence matches public state. |
 | state-machine output | The pledge is in exactly one of the §4.4 states given the inputs. |
@@ -649,6 +652,7 @@ A **minimal verification** skips bond re-resolution (step 5) and mechanism re-ev
 | `E_PLEDGE_MALFORMED` | Pledge envelope shape / field types / required fields invalid. Includes empty nonce, missing `bond`, both `time` and `block` in `resolves_at`, a bech32 address in capitals (§2). |
 | `E_PLEDGE_BAD_ID` | Reconstructed canonical message does not hash to declared `id`. |
 | `E_PLEDGE_BAD_SIG` | BIP-322 signature did not verify under `sig.pubkey` over hex `id`. |
+| `E_PLEDGE_KEY_HOLDER_REFUSED` _(3.1.0)_ | OC Attest KEY-HOLDER.md §8 refuses the pledge's signature for the address it verified under (§9.1 step 4, §11 item 16). |
 | `E_RESOLUTION_UNKNOWN` | `resolution.mechanism` not in §3.4 set. |
 | `E_RESOLUTION_NONDETERMINISTIC` | The chosen mechanism cannot produce a deterministic boolean from public state (e.g., a `self_proof` attempt, a malformed query string, or `stamp_published`, §3.4.4). A verifier that refuses a pledge for it reports `E_PLEDGE_MALFORMED` and names this code as the cause (vector `v67`). |
 | `E_BOND_NOT_FOUND` | The named OrangeCheck attestation cannot be resolved. |
@@ -660,10 +664,12 @@ A **minimal verification** skips bond re-resolution (step 5) and mechanism re-ev
 | `E_OUTCOME_BAD_ID` | Outcome canonical-message hash mismatch. |
 | `E_OUTCOME_BAD_SIG` | Outcome signature required but did not verify. |
 | `E_OUTCOME_EVIDENCE_MISMATCH` | Recomputed deterministic evidence differs from declared evidence. |
+| `E_OUTCOME_KEY_HOLDER_REFUSED` _(3.1.0)_ | OC Attest KEY-HOLDER.md §8 refuses a signed outcome's signature for `resolved_by` (§9.1 step 6, §11 item 16). The outcome is ignored for classification, as item 10 ignores one that fails its checks; the pledge's own result carries no code for it. |
 | `E_OUTCOME_RESOLVER_UNAUTHORIZED` | An outcome envelope was signed by a party not authorized to resolve this pledge (e.g., a stranger signing a `counterparty_signs` outcome). |
 | `E_ABANDONMENT_MALFORMED` | Abandonment envelope shape invalid. |
 | `E_ABANDONMENT_BAD_ID` | Abandonment canonical-message hash mismatch. |
 | `E_ABANDONMENT_BAD_SIG` | Abandonment signature did not verify under the original swearer. |
+| `E_ABANDONMENT_KEY_HOLDER_REFUSED` _(3.1.0)_ | OC Attest KEY-HOLDER.md §8 refuses an abandonment's signature for `swearer.address` (§9.1 step 7, §11 item 16). The abandonment is ignored for classification, and the pledge's own result carries no code for it. |
 | `E_DELEGATION_NOT_FOUND` | `via_delegation` references a delegation that cannot be resolved. |
 | `E_DELEGATION_SCOPE_VIOLATED` | Pledge violates the delegation's `pledge:create` scope constraints. |
 | `E_DELEGATION_EXPIRED` | Delegation `expires_at <= pledge.sworn_at`, or `expires_at <= now` at verification (§7.3). |
@@ -687,6 +693,7 @@ These restate cryptographic correctness conditions a conforming implementation M
 13. **Refuse an outcome or abandonment only for what binds it.** Refusing a signed outcome or abandonment leaves the pledge in its earlier state, so a verifier MUST NOT refuse one for a field that grants nothing: the length or emptiness of `evidence.result`, `evidence.witness` or `reason`, a line break in `evidence.witness` or `reason`, or a field the spec does not name (§3.7). It refuses a line break only where one would let another envelope produce the same bytes, which is a line feed in `evidence.result` (§4.1). Limits a signer keeps (§4.1, §5.1) are not limits a reader adds. A verifier MAY flag such a field; it still counts the envelope.
 14. **Verify each event before merging relay answers.** A verifier MUST verify each Nostr event under NIP-01 (its `id` is the SHA-256 of its serialized fields, and its `sig` verifies for its `pubkey`) before it merges or deduplicates answers across relays; an event that fails is dropped and never replaces another relay's copy, though the Nostr signature still grants nothing (`NIP_ORANGECHECK_PLEDGE.md` invariant 3).
 15. **Decide an absence only at the read floor.** A pledge's state can rest on an event not being there: no abandonment or no outcome keeps it pending or resolvable, or makes it `expired_unresolved` once `expires_at` passes; no counter-claim lets a counterparty's outcome stand (§4.4, §4.5); and a `nostr_event_exists` lookup that finds no matching event settles a deterministic outcome (§3.4.3). A verifier MAY conclude that such an event is absent only when at least the read floor of the relays it asked answered in full, each read paged with `until` until a page came back shorter than the `limit` asked, and none of the relays it asked was cut off. The read floor is the number asked, less the write quorum of 2 (`NIP_ORANGECHECK_PLEDGE.md`, Relay selection), plus one, and never fewer than one: four of five. Otherwise the state is unchecked, never the one the absence would give.
+16. **Apply the key-holder rule (optional, 3.1.0).** A verifier MAY judge each signature that verifies under OC Attest [KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md) 1.0-draft-14 §8 (a proposal), the rule for an address whose identity key orangecheck may hold: the pledge's, for `swearer.address` or, on the §7.3 path, for `agent_address` (the delegation's own signature is OC Agent's to judge, its §8.1 step 5a); a signed outcome's, for `resolved_by`; and an abandonment's, for `swearer.address`. No pledge, outcome or abandonment carries an anchored time (§7.3), so each is judged with no evidence. The verifier reads the signer's key-holder records (KEY-HOLDER §9) from the relays it reads the pledge's events from, to item 15's read floor. A pledge it refuses does not verify (`E_PLEDGE_KEY_HOLDER_REFUSED`). An outcome or abandonment it refuses fails its own check (`E_OUTCOME_KEY_HOLDER_REFUSED`, `E_ABANDONMENT_KEY_HOLDER_REFUSED`) and is ignored for classification, as item 10 ignores one that fails its checks. A signature whose signer's records could not be read, the pledge's, an outcome's or an abandonment's, leaves the state unchecked, as item 15 does, and is never ignored: ignoring an unread abandonment would keep a pledge alive, and ignoring an unread outcome would drop a counterparty's claim. A verifier that skips the step MUST NOT report key holders as checked. From 4.0.0 the step is a MUST.
 
 ## 12. Registry for extensions
 
@@ -729,6 +736,7 @@ A client is OC Pledge v3.0 compliant if and only if:
 - [ ] Treats abandonment envelopes as `broken` in the public ledger, full stop (no honorable exit)
 - [ ] Never refuses an outcome or abandonment for a field that grants nothing (§11.13)
 - [ ] Resolves agent-delegated pledges (§7.3) under OC Agent v1 verification rules
+- [ ] When it checks key holders, refuses a pledge, and ignores an outcome or abandonment, whose signature OC Attest KEY-HOLDER.md §8 refuses, and leaves the state unchecked when a signer's records could not be read (§11 item 16)
 - [ ] Produces error codes per §10
 - [ ] Rejects unknown `v` values; preserves unknown fields on relay
 - [ ] Passes every committed test vector in [`test-vectors/`](./test-vectors/)

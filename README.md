@@ -44,7 +44,7 @@ This repository is the **normative protocol specification**. No code lives here 
 | [`NIP_ORANGECHECK_PLEDGE.md`](./NIP_ORANGECHECK_PLEDGE.md) | The Nostr wire format. Three d-tag namespaces under kind 30078. |
 | [`REGISTRY.md`](./REGISTRY.md) | Authoritative registry of mechanism strings, dispute mechanisms, scope grammar extensions. Refuses `self_proof`, `slashing`, etc. |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Version history. |
-| [`test-vectors/`](./test-vectors/) | 72 cross-implementation conformance fixtures. Real SHA-256 ids; round-trip verified at authoring time. |
+| [`test-vectors/`](./test-vectors/) | 78 cross-implementation conformance fixtures. Real SHA-256 ids; round-trip verified at authoring time. |
 | [`examples/`](./examples/) | Three minimal envelope examples: research preregistration, SLA, OSS delivery. |
 
 ## Reference implementation
@@ -53,7 +53,7 @@ The TypeScript reference implementation is [`@orangecheck/pledge-core`](https://
 
 ## Test vectors
 
-The [`test-vectors/`](./test-vectors/) directory holds 72 cross-implementation conformance fixtures grouped as:
+The [`test-vectors/`](./test-vectors/) directory holds 78 cross-implementation conformance fixtures grouped as:
 
 - **Pledge envelopes (v01, v03–v08, v10, v70, v77):** six resolution mechanisms, agent-delegated, edge cases (resolves_at == expires_at, block-height resolution, a leap day).
 - **Outcome envelopes (v11, v13–v16, v69):** kept / broken / disputed / expired_unresolved across deterministic and signed mechanisms.
@@ -65,6 +65,7 @@ The [`test-vectors/`](./test-vectors/) directory holds 72 cross-implementation c
 - **Malformed input (v33, v42–v45, v55–v58, v67–v68, v72–v76):** an agent address equal to the swearer, the string `"null"` where null is meant, digits outside ASCII, a bech32 address in capitals as swearer, agent, counterparty or resolver, a pledge and an outcome naming the refused `stamp_published`, empty-nonce rejection, and times that name no real UTC second.
 - **Signatures (v59–v63):** v01's pledge signed by each address type, and a tampered signature.
 - **Bond address (v64–v66):** another address's attestation, a linked wallet, and a wallet linked elsewhere.
+- **Key holder (v78–v83):** with key holders checked, a pledge whose swearer's key orangecheck holds, one whose records could not be read, an abandonment by a key taken over, and a counterparty outcome refused, unread and taken over.
 
 Each vector has fixed `inputs` and `expected` fields. A conforming implementation produces byte-identical canonical messages and matching SHA-256 ids for every vector. See [`test-vectors/README.md`](./test-vectors/README.md).
 

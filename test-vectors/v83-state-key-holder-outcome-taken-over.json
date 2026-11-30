@@ -1,0 +1,77 @@
+{
+  "description": "state machine with key holders checked (SPEC §9.1 step 6, §11 item 16) — v22's counterparty_signs pledge with the counterparty's broken outcome alone, past its dispute window and before expires_at; the counterparty's key taken over from orangecheck: its outcome is accepted with no evidence, so the pledge is broken",
+  "kind": "state-transition",
+  "inputs": {
+    "pledge_id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+    "pledge": {
+      "swearer": "bc1qcarol000000000000000000000000000000000",
+      "proposition": "I will deliver service-level uptime of at least 99.9 percent to bc1qcounter0000000000000000000000000000000 during the window 2026-05-01 to 2026-06-01.",
+      "resolution": {
+        "mechanism": "counterparty_signs",
+        "query": "counterparty(bc1qcounter0000000000000000000000000000000) signs outcome over pledge_id"
+      },
+      "resolves_at": {
+        "time": "2026-06-01T00:00:00Z"
+      },
+      "expires_at": "2026-06-15T00:00:00Z",
+      "bond": {
+        "attestation_id": "3333333333333333333333333333333333333333333333333333333333333333",
+        "min_sats": 2500000,
+        "min_days": 365
+      },
+      "counterparty": "bc1qcounter0000000000000000000000000000000",
+      "dispute": {
+        "mechanism": "vote_resolves",
+        "params": "poll_id=11111111111111111111111111111111;option=kept;threshold=0.5"
+      },
+      "remediation": "breach_recorded",
+      "sworn_at": "2026-04-20T09:00:00Z",
+      "nonce": "fedcba9876543210fedcba9876543210"
+    },
+    "outcome_envelopes": [
+      {
+        "pledge_id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+        "outcome": "broken",
+        "resolved_at": "2026-06-03T11:00:00Z",
+        "resolved_by": "bc1qcounter0000000000000000000000000000000",
+        "evidence": {
+          "mechanism": "counterparty_signs",
+          "result": "broken",
+          "witness": "counterparty_sig=broken-2026-06-03"
+        },
+        "dispute_window_ends_at": "2026-06-10T11:00:00Z"
+      }
+    ],
+    "abandonment_envelope": null,
+    "now": "2026-06-12T00:00:00Z"
+  },
+  "expected": {
+    "state": "broken"
+  },
+  "key_holder_check": {
+    "pledge": {
+      "signer": "bc1qcarol000000000000000000000000000000000",
+      "keys_vector": "ks06",
+      "evidence": {},
+      "verdict": {
+        "accept": true,
+        "reason": "unbound"
+      }
+    },
+    "outcomes": [
+      {
+        "signer": "bc1qcounter0000000000000000000000000000000",
+        "keys_vector": "ks02",
+        "evidence": {},
+        "verdict": {
+          "accept": true,
+          "reason": "ambiguous_window"
+        }
+      }
+    ],
+    "expected": {
+      "state": "broken"
+    },
+    "note": "keys-v1 ks02 is a takeover. The swearer's address has no record. Judging needs each signer's key-holder records, so the vector supplies the verdict OC Attest KEY-HOLDER.md §8 gives for each signature, with no evidence (SPEC §11 item 16), as v65 supplies a wallet link's verdict. keys_vector (with keys_case where that vector holds several inputs) names the vector in oc-packages keys/test-vectors/keys-v1.json whose records give it, so a checker can recompute it. Addresses are labels: the verdict, not the label, decides. `expected` above is the result for a verifier that does not check key holders."
+  }
+}

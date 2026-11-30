@@ -34,7 +34,7 @@ What's still consumer-side after this revision:
 - **Step 8 — deterministic mechanism re-evaluation against public state.** The six canonical `resolution.mechanism` grammars are validated at the regex level (`validate_resolution_query`), and `stamp_published` is refused however its query is written (SPEC §3.4.4); actual chain / Nostr / HTTP / DNS / Vote evaluation against the predicate is left to consumers. The hosted surfaces don't run step 8 themselves; they rely on a published outcome envelope being on Nostr (which the §4.4 state machine then incorporates) for the resolved verdict to surface.
 - **`http_get_hash` majority-of-three and `dns_record` multi-resolver agreement** (SPEC §3.4.5, §3.4.6). The SDKs validate query shape only; consumers ship the resolver discipline at outcome-publication time.
 
-Cross-impl conformance is gated in CI (`oc-packages/.github/workflows/packages.yml::conformance`): every PR runs both SDKs against the live `oc-pledge-protocol/test-vectors/` and fails if either drifts. The set holds 72 vectors.
+Cross-impl conformance is gated in CI (`oc-packages/.github/workflows/packages.yml::conformance`): every PR runs both SDKs against the live `oc-pledge-protocol/test-vectors/` and fails if either drifts. The set holds 78 vectors.
 
 ## Threat model
 
@@ -54,6 +54,7 @@ Cross-impl conformance is gated in CI (`oc-packages/.github/workflows/packages.y
 - **Off-protocol dispute escalation.** The protocol exposes a pre-named dispute mechanism (`vote_resolves` or `named_oracle`) and refuses to embed any post-hoc trust-ranking. Disputes that cannot be resolved by the named mechanism time out to `expired_unresolved`.
 - **Recency of `sworn_at`.** The signer sets `sworn_at`; it is not forgery-proof. Verifiers MAY reject pledges whose `sworn_at` is far in the future of their wall clock. It orders a ledger but decides no authority: an agent's delegation is checked as of the time of verification (§7.3).
 - **Counterparty cooperation.** A `counterparty_signs` pledge depends on the counterparty's willingness to sign. A non-signing counterparty drives the pledge to `expired_unresolved`.
+- **A pledge signed while orangecheck held the key.** A verifier that checks key holders (SPEC §11 item 16) refuses a pledge by a key orangecheck holds. No pledge carries an anchored time, so it accepts one by a key since taken over from orangecheck whenever it was signed, as OC Attest KEY-HOLDER.md §10 names. Anyone, the swearer included, can cut a read of a signer's key-holder records short: that moves the state to unchecked, never to `broken` or void.
 - **Bond seizure.** Bonds are commitments, not custody. The protocol cannot transfer or burn the bonded sats. Enforcement is by public-record exposure only.
 - **Post-quantum confidentiality / authenticity.** secp256k1 and SHA-256 both break under a sufficiently large quantum computer. There is no PQ layer in v3.0.
 

@@ -41,6 +41,18 @@ Each `.json` file in this directory is an independent vector. Three vector shape
 }
 ```
 
+A state-transition vector may also carry `key_holder_check` (v78–v83), for a verifier that checks key holders (SPEC §11 item 16):
+
+```json
+"key_holder_check": {
+  "pledge":      { "signer": "<address>", "keys_vector": "ks01", "evidence": {}, "verdict": { "accept": false, "reason": "orangecheck_held" } },
+  "abandonment": { ... },          // when the vector gives one
+  "outcomes":    [ { ... }, ... ], // one per signed outcome envelope, in input order
+  "expected":    { "state": "resolvable" } | { "state": "unchecked" } | { "error": "E_PLEDGE_KEY_HOLDER_REFUSED" },
+  "note": "..."
+}
+```
+
 ### Shape C — malformed-input vectors
 
 Same as Shape B, with an `expected.error` field naming the spec-defined error code that a conforming implementation MUST raise.
@@ -61,6 +73,8 @@ For Shape B vectors, a compliant implementation MUST produce the `expected.state
 For Shape C malformed-input vectors, a compliant implementation MUST raise the named `expected.error` code at envelope construction (or as early as possible during verification). A Shape C vector that gives an `envelope` or an `outcome_envelope` names the error verification MUST return for it; when it also gives a `twin`, the twin has the same id and MUST verify.
 
 A state-transition vector's `abandonment_envelope` enters the state machine only when it verifies against the vector's pledge (SPEC §11.10), the signature aside.
+
+For a state-transition vector with `key_holder_check`, a verifier that checks key holders takes each signature's verdict from the block and MUST produce `key_holder_check.expected`: a refused pledge does not verify (`E_PLEDGE_KEY_HOLDER_REFUSED`), a refused outcome or abandonment fails its own check (`E_OUTCOME_KEY_HOLDER_REFUSED`, `E_ABANDONMENT_KEY_HOLDER_REFUSED`) and is ignored for classification, and any unread signature makes the state `unchecked`. Judging needs the signer's key-holder records, so the vector supplies each verdict; `keys_vector` (with `keys_case`) names the vector in oc-packages `keys/test-vectors/keys-v1.json` whose records give it. `expected` stays the result for a verifier that does not check key holders.
 
 A state-transition vector may give `outcome_envelopes`, several outcome envelopes for its pledge, in place of one `outcome_envelope`. They enter the state machine together, and the state MUST NOT depend on their order (SPEC §4.4).
 
@@ -86,6 +100,7 @@ If any of these diverge, the implementation is non-conformant. Typical bugs:
 - Counting the resolver's own contradiction dated after the earliest settling outcome's dispute window (v47), or keeping a pledge with no dispute mechanism `disputed` after `expires_at` (v49).
 - Letting the counterparty's `dispute_window_ends_at` shut out a swearer counter-claim (v52, v53).
 - Letting a swearer's counter-claim settle a `counterparty_signs` pledge by itself (v51).
+- When checking key holders, ignoring an outcome whose signer's key-holder records could not be read, which drops the counterparty's claim, instead of leaving the state `unchecked` (v82).
 
 ## A note on signatures
 
@@ -176,6 +191,12 @@ New implementations should add a similar test.
 | `v75-outcome-resolved-at-month-13-rejected.json` | C | The v14 outcome resolved in month 13: MUST be rejected with `E_OUTCOME_MALFORMED` (SPEC §0). |
 | `v76-pledge-resolves-at-second-60-rejected.json` | C | The v04 pledge resolving at second 60: MUST be rejected with `E_PLEDGE_MALFORMED`; this spec has no leap second (SPEC §0). |
 | `v77-pledge-leap-day.json` | A | The v01 pledge sworn on `2028-02-29`, a real day: MUST NOT be rejected (SPEC §0). |
+| `v78-state-key-holder-pledge-refused.json` | B | The v23 pledge with key holders checked, its swearer's key held by orangecheck: `E_PLEDGE_KEY_HOLDER_REFUSED` (SPEC §9.1 step 4). |
+| `v79-state-key-holder-pledge-unread.json` | B | The v23 pledge, its swearer's key-holder records read short of the floor: `unchecked`, never refused. |
+| `v80-state-key-holder-abandonment-taken-over.json` | B | The v26 pledge and abandonment, the swearer's key taken over from orangecheck: both accepted with no evidence, `broken` (SPEC §9.1 step 7). |
+| `v81-state-key-holder-outcome-refused.json` | B | v22's `counterparty_signs` pledge with the counterparty's `broken` outcome alone, the counterparty's key held by orangecheck: the outcome is ignored, `resolvable` (SPEC §9.1 step 6). |
+| `v82-state-key-holder-outcome-unread.json` | B | The same, the counterparty's key-holder records read short of the floor: `unchecked`. |
+| `v83-state-key-holder-outcome-taken-over.json` | B | The same, the counterparty's key taken over: the outcome is accepted, `broken`. |
 
 ### Signature vectors (v59–v63)
 
