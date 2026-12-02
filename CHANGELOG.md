@@ -6,9 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-02
+
+**Minor release.** No canonical-message, id or signature change. A verifier that skips the key-holder step gives the same result as 3.0.0, and each vector's own `expected` is unchanged.
+
 ### Added — 2026-11-30
 
-- **§9.1 steps 4, 6 and 7, §11 item 16, the key holder (optional).** A verifier MAY judge the pledge's signature, for `swearer.address` or for `agent_address` on the §7.3 path, a signed outcome's for `resolved_by` and an abandonment's for `swearer.address` under OC Attest `KEY-HOLDER.md` 1.0-draft-14 §8, a proposal, reading each signer's key-holder records to item 15's read floor. Each is judged with no evidence, since none carries an anchored time. A refused pledge does not verify, with the new `E_PLEDGE_KEY_HOLDER_REFUSED`. A refused outcome or abandonment fails its own check, with the new `E_OUTCOME_KEY_HOLDER_REFUSED` or `E_ABANDONMENT_KEY_HOLDER_REFUSED`, and is ignored for classification. A signature whose signer's records could not be read leaves the state unchecked, whichever envelope it is on. A minimal verification may skip the step. A verifier that skips it MUST NOT report key holders as checked, and the step becomes a MUST at 4.0.0. §4.3, §5.3, §9.2, §10, §14 and SECURITY.md say the same.
+- **§9.1 steps 4, 6 and 7, §11 item 16, the key holder (optional).** A verifier MAY judge the pledge's signature, for `swearer.address` or for `agent_address` on the §7.3 path, a signed outcome's for `resolved_by` and an abandonment's for `swearer.address` under OC Attest `KEY-HOLDER.md` 1.0 §8, reading each signer's key-holder records to item 15's read floor. Each is judged with no evidence, since none carries an anchored time. A refused pledge does not verify, with the new `E_PLEDGE_KEY_HOLDER_REFUSED`. A refused outcome or abandonment fails its own check, with the new `E_OUTCOME_KEY_HOLDER_REFUSED` or `E_ABANDONMENT_KEY_HOLDER_REFUSED`, and is ignored for classification. A signature whose signer's records could not be read leaves the state unchecked, whichever envelope it is on. A minimal verification may skip the step. A verifier that skips it MUST NOT report key holders as checked, and the step becomes a MUST at 4.0.0. §4.3, §5.3, §9.2, §10, §14 and SECURITY.md say the same.
 - **Vectors** v78–v83: state transitions with a `key_holder_check` block, whose `expected` is the result with key holders checked. Each vector's own `expected` is unchanged for a verifier that skips the step.
 
 - **Prose:** PROTOCOL.md, README.md and WHY.md count the six mechanisms a pledge can resolve by. `stamp_published` stays in the §3.4 set and is refused (§3.4.4). README.md's file table counts the 72 vectors its test-vectors section does.
