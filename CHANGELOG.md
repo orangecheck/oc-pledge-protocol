@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed — 2026-12-09
+
+- **Reference relays** (`NIP_ORANGECHECK_PLEDGE.md`, `RUNBOOK.md`): name `nostr-01.yakihonne.com` in place of `nostr.oxtr.dev`, as `@orangecheck/nostr-core` 0.8.4 and 0.9.1's default set does and the composer now publishes to. Non-normative.
+
 ## [3.1.0] — 2026-12-02
 
 **Minor release.** No canonical-message, id or signature change. A verifier that skips the key-holder step gives the same result as 3.0.0, and each vector's own `expected` is unchanged.
