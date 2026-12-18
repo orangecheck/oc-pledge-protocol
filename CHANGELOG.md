@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed — 2026-12-18
+
+- **§11 item 16, the key holder's read floor.** A verifier that checks key holders reads each signer's key-holder records to the read floor of OC Attest `KEY-HOLDER.md` §7, no longer item 15's. Key records carry a write quorum of their own, three (`KEY-HOLDER.md` 1.1.0 §9), so that floor is three of five. Item 15 is unchanged: a pledge's own events keep the write quorum of 2 and the floor of four of five. No canonical-message, id, signature or vector change.
+
 ### Changed — 2026-12-09
 
 - **Reference relays** (`NIP_ORANGECHECK_PLEDGE.md`, `RUNBOOK.md`): name `nostr-01.yakihonne.com` in place of `nostr.oxtr.dev`, as `@orangecheck/nostr-core` 0.8.4 and 0.9.1's default set does and the composer now publishes to. Non-normative.
