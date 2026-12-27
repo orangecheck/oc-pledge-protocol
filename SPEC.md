@@ -388,7 +388,7 @@ A pledge is in exactly one of these states at any moment:
 - `kept` — outcome envelope present with `outcome == kept`, dispute window passed, no contradictory outcome envelope from a party authorized to dispute.
 - `broken` — outcome envelope present with `outcome == broken` AND dispute window passed, OR an abandonment envelope was published before `resolves_at`.
 - `disputed` — a settling outcome (§4.3) and a contradicting one: the resolver's own, dated before the earliest settling outcome's `dispute_window_ends_at`, or a swearer counter-claim in force (§4.5); while `now < expires_at`, or after it when the pledge names a dispute mechanism.
-- `expired_unresolved` — `now >= expires_at` AND no consistent outcome envelope AND no abandonment AND not disputed-and-resolved; or a dispute on a pledge with no dispute mechanism, once `now >= expires_at` (§4.5).
+- `expired_unresolved` — `now >= expires_at` AND no consistent outcome envelope AND no abandonment AND not disputed; or a dispute on a pledge with no dispute mechanism, once `now >= expires_at` (§4.5).
 
 `resolves_at_normalized` is `resolves_at.time` if `time:` was used, else the wall-clock timestamp of the Bitcoin block at `resolves_at.block` (or, if not yet mined, `+infinity`).
 
@@ -434,7 +434,7 @@ When `resolution.mechanism == counterparty_signs`, only the counterparty settles
 - **Consistent**: the counter-claim agrees with the counterparty's outcome (both `kept`, or both `broken`). The state resolves to that outcome after the dispute window passes (§4.4).
 - **Contradictory**: the swearer counter-claims `kept` and the counterparty publishes `broken` (or vice versa), the counter-claim dated before `expires_at`. The state is `disputed`. If the pledge has `dispute.mechanism != null`, the dispute is referred to that mechanism and the pledge stays `disputed` (vector `v50`); otherwise it stays `disputed` until `expires_at` and then times out to `expired_unresolved` (vector `v49`).
 
-Every date in an outcome envelope, `resolved_at` and `dispute_window_ends_at` alike, is its signer's own claim, and either party can backdate it. A window the counterparty sets and dates therefore cannot bound the swearer: a counter-claim counts whenever it is in force, even after a counterparty outcome whose window closed the instant it was dated (vector `v52`), and only one dated at or after `expires_at` comes too late (vector `v54`). So a swearer can always turn a counterparty `broken` into `disputed`, or into `expired_unresolved` at `expires_at` when the pledge names no dispute mechanism (vector `v53`). A counter-claim never settles the pledge. Only a named dispute mechanism gives the counterparty's outcome finality against the swearer.
+Every date in an outcome envelope, `resolved_at` and `dispute_window_ends_at` alike, is its signer's own claim, and either party can backdate it. A window the counterparty sets and dates therefore cannot bound the swearer: a counter-claim counts whenever it is in force, even after a counterparty outcome whose window closed the instant it was dated (vector `v52`), and only one dated at or after `expires_at` comes too late (vector `v54`). So a swearer can always turn a counterparty `broken` into `disputed`, or into `expired_unresolved` at `expires_at` when the pledge names no dispute mechanism (vector `v53`). A counter-claim never settles the pledge. Nothing in the state gives the counterparty's outcome finality against the swearer: a named dispute mechanism gives an answer beside the pledge (§7.4).
 
 Test vectors `v21-bilateral-consistent.json`, `v22-bilateral-contradictory.json`, `v51-state-swearer-counter-claim-alone.json` and `v52`–`v54` pin these transitions.
 
@@ -573,7 +573,7 @@ When `dispute.mechanism = vote_resolves`, a contested outcome is referred to an 
 poll_id=<64-hex>;option=<option_id>;threshold=<decimal>
 ```
 
-The dispute resolves when the OC Vote tally exceeds the named threshold for the named option.
+The mechanism's answer is that tally: the named option above the named threshold, or not; a poll that gets no count (OC Vote §6.5) gives no answer yet. A reader MAY show the answer beside the pledge. It does not enter §4.4: the pledge's state stays `disputed` (vector `v50`), so two verifiers give the same state whatever either has read of the poll. A `named_oracle` dispute's answer is the oracle's signed resolution envelope ([REGISTRY.md](./REGISTRY.md)), and it stays outside §4.4 the same way.
 
 ### 7.5 Lock for confidential counterparty negotiation
 
