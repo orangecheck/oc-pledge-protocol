@@ -773,7 +773,7 @@ v3.0 explicitly does NOT solve:
 OC Pledge stands on:
 
 - **OrangeCheck** for the `sats_bonded × days_unspent` stake oracle that gives bonds their teeth without requiring custody.
-- **OC Stamp** for the canonical-message + BIP-322 + Nostr kind-30078 envelope discipline that this spec inherits verbatim.
+- **OC Stamp** for the canonical-message + BIP-322 + Nostr envelope discipline that this spec inherits, on kind 30078 (§16) where OC Stamp uses 30083.
 - **OC Vote** for the offline-tallyable poll primitive used as the dispute mechanism.
 - **OC Agent** for the delegation primitive that enables agent-signed pledges.
 - **OC Lock** for the confidential-coordination pattern that bilateral counterparties may use before swearing publicly.

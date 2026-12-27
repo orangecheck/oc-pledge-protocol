@@ -45,7 +45,7 @@ Each hypothesis is a claim the design relies on. We state it, we try to break it
 
 ### H3. Resolution must be a pure function of public state, or it does not belong in this protocol
 
-**Claim.** Free-text "trust me" propositions, signed-but-unverifiable promises, and any mechanism that requires consulting a private oracle are out of scope. The seven mechanisms in §3.4 are the exhaustive set: each produces a deterministic boolean given fixed public state. Anything else degrades to a notary-substitute or a token-gated registry.
+**Claim.** Free-text "trust me" propositions, signed-but-unverifiable promises, and any mechanism that requires consulting a private oracle are out of scope. The seven mechanisms in §3.4 are the exhaustive set: each is a deterministic function of fixed public state or, for `counterparty_signs`, the named counterparty's signature, and `stamp_published` is refused until it can be one (§3.4.4). Anything else degrades to a notary-substitute or a token-gated registry.
 
 **Adversarial test.** Doesn't this exclude many real-world pledges? Yes — and that exclusion is the point. A pledge whose truth requires the swearer's word to verify is not a pledge in this protocol. It might be a contract, a marketing claim, or a private commitment. Those have venues. This protocol is for the proper subset whose outcome is computable from public state.
 

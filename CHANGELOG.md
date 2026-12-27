@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed — 2026-12-27
 
+- **PROTOCOL's mental model and Flows 2, 3 and 5; SECURITY's caveats, attacks 5 and 6 and counterparty risks; WHY H3; the §17 acknowledgement.** Wording only. A silent counterparty leaves the pledge `expired_unresolved`, named mechanism or not: a mechanism hears only a contradiction, and a contradiction it hears stays `disputed` (§4.5, vectors `v49` to `v51`). The swearer's own outcome is a counter-claim and never settles (§4.3). `vote_resolves` is deterministic (§4.3). A deterministic outcome comes at or after `resolves_at` (§11 item 10). §3.4 is deterministic mechanisms plus the counterparty's signature, with `stamp_published` refused (§3.4.4). The acknowledgement names this spec's kind, 30078, not OC Stamp's.
 - **LIFECYCLE §1.3 and §1.6, withdrawal of bond.** Name the bond codes SPEC §10 defines (`E_BOND_SPENT`, `E_BOND_INSUFFICIENT_SATS`, `E_BOND_INSUFFICIENT_DAYS`) and say, as SPEC §8 and SECURITY.md do, that the bond is re-resolved at each full verification and that a spent bond fails the bond check while the pledge's state still comes from its outcome and abandonment envelopes. A minimal verification still skips the bond (§9.1). No canonical-message, id, signature or vector change.
 
 ### Changed — 2026-12-18

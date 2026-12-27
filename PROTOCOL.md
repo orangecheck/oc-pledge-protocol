@@ -56,8 +56,8 @@ OC Pledge makes the boring choice: **bond your stake with the OrangeCheck attest
 
   Three envelope kinds. Three d-tag namespaces. One Nostr kind (30078).
   Pledge is signed by swearer (or agent under delegation).
-  Outcome is signed by counterparty (counterparty_signs / vote_resolves)
-       or unsigned-and-deterministic (chain_state, http_get_hash, etc.).
+  Outcome is signed by counterparty (counterparty_signs)
+       or unsigned-and-deterministic (chain_state, vote_resolves, http_get_hash, etc.).
   Abandonment is signed by swearer; counts as broken.
   No custody. No arbiter. No registrar. No token.
 ```
@@ -176,7 +176,7 @@ sworn_at: 2026-04-20T09:00:00Z
 nonce: fedcba9876543210fedcba9876543210
 ```
 
-Carol bonds 2.5M sats × 365 days unspent. The pledge is bilateral: only the named counterparty can sign the kept/broken outcome. Carol pre-named a `vote_resolves` dispute mechanism (a maintainer council poll) in case the counterparty publishes a contradictory or absent outcome.
+Carol bonds 2.5M sats × 365 days unspent. The pledge is bilateral: only the named counterparty can sign the kept/broken outcome. Carol pre-named a `vote_resolves` dispute mechanism (a maintainer council poll) in case her counter-claim and the counterparty's outcome contradict. If the counterparty publishes nothing, no mechanism is asked and the pledge ends `expired_unresolved` (SPEC §4.5).
 
 ### The counterparty signs (kept path)
 
@@ -245,7 +245,7 @@ sworn_at: 2026-04-15T10:00:00Z
 nonce: 00112233445566778899aabbccddeeff
 ```
 
-The query is deterministic: any verifier `curl`s the URL, hashes the body, compares. If the hash matches at or before `resolves_at`, the outcome is `kept` (deterministic; no signature). If the URL 404s or hashes wrong, the outcome is `broken`.
+The query is deterministic: any verifier `curl`s the URL, hashes the body, compares. The check runs at or after `resolves_at` (SPEC §11 item 10): if the hash matches then, the outcome is `kept` (deterministic; no signature). If the URL 404s or hashes wrong, the outcome is `broken`.
 
 ### A verifier checks at deadline
 
@@ -391,7 +391,7 @@ The protocol ships no canonical answer; the consumer picks. (This is H6 in WHY.m
 
 ### Why this is the right default
 
-A unilateral force-default to `broken` would let the counterparty grief Carol by simply ignoring her. A unilateral force-default to `kept` would let Carol grief the counterparty by pre-claiming success. `expired_unresolved` puts the silence on the public record without picking a side. If Carol pre-named a `dispute.mechanism`, that resolves; if not, the stalemate is the ledger entry.
+A unilateral force-default to `broken` would let the counterparty grief Carol by simply ignoring her. A unilateral force-default to `kept` would let Carol grief the counterparty by pre-claiming success. `expired_unresolved` puts the silence on the public record without picking a side. A pre-named `dispute.mechanism` hears only a contradiction between the counterparty's outcome and Carol's counter-claim (SPEC §4.5); silence is the ledger entry either way.
 
 ## Compare and contrast
 
