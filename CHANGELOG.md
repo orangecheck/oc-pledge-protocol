@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed — 2026-12-27
+
+- **LIFECYCLE §1.3 and §1.6, withdrawal of bond.** Name the bond codes SPEC §10 defines (`E_BOND_SPENT`, `E_BOND_INSUFFICIENT_SATS`, `E_BOND_INSUFFICIENT_DAYS`) and say, as SPEC §8 and SECURITY.md do, that the bond is re-resolved at each verification and that a spent bond fails the bond check while the pledge's state still comes from its outcome and abandonment envelopes.
+
 ### Changed — 2026-12-18
 
 - **§11 item 16, the key holder's read floor.** A verifier that checks key holders reads each signer's key-holder records to the read floor of OC Attest `KEY-HOLDER.md` §7, no longer item 15's. Key records carry a write quorum of their own, three (`KEY-HOLDER.md` 1.1.0 §9), so that floor is three of five. Item 15 is unchanged: a pledge's own events keep the write quorum of 2 and the floor of four of five. No canonical-message, id, signature or vector change.
