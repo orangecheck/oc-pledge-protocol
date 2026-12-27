@@ -40,7 +40,7 @@ These are **explicitly refused** in v3.0. Implementations that encounter them MU
 |---|---|---|---|
 | `null` | accepted | n/a — disputes time out to `expired_unresolved` | v1.0 |
 | `vote_resolves` | accepted | OC Vote poll named in `dispute.params` | v1.0 |
-| `named_oracle` | accepted | A specific Bitcoin address named in `dispute.params`. Their BIP-322 signature over a "dispute resolution" envelope is the dispute's answer, shown beside the pledge; the state stays `disputed` (SPEC §7.4). | v1.0 |
+| `named_oracle` | accepted | A specific Bitcoin address named in `dispute.params`. Their BIP-322 signature over a "dispute resolution" envelope is the dispute's answer, which a reader MAY show beside the pledge; the state stays `disputed` (SPEC §7.4). | v1.0 |
 
 ### `vote_resolves` dispute params grammar
 
@@ -54,7 +54,7 @@ poll_id=<64-hex>;option=<option_id>;threshold=<decimal in [0.0, 1.0]>
 oracle=<btc_address>
 ```
 
-The named oracle publishes a single outcome envelope with `outcome.resolved_by == <oracle_address>` and BIP-322 signature. Verifiers MAY show it as the dispute's answer. It is not an outcome for the pledge (SPEC §4.3) and does not enter §4.4, so the state stays `disputed`.
+The named oracle publishes a single dispute resolution envelope: an outcome envelope with `outcome.resolved_by == <oracle_address>` and a BIP-322 signature. Verifiers MAY show it as the dispute's answer. It is not an outcome for the pledge (SPEC §4.3) and does not enter §4.4, so the state stays `disputed`.
 
 ### Refused dispute mechanisms
 

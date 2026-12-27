@@ -565,7 +565,7 @@ Multiple constraints comma-separated inside the parentheses, in OC Agent canonic
 
 `max_bond_sats` is a ceiling (`bond.min_sats <= N`) and uses OC Agent's range operator `<=`; in OC Agent `=` is an exact match for sub-scope checks. Delegations issued with the earlier `max_bond_sats=<N>` form SHOULD still be read as the same ceiling. `mechanism` and `counterparty` use `=`; `counterparty=null` means the pledge names no counterparty. A value may be written in double quotes, which are not part of it. `N` is a decimal integer of ASCII digits, at most 2^53 - 1. A constraint key, operator, or value the verifier does not recognise MUST fail the scope check, and so does a scope that names one key twice (vector `v46`).
 
-### 7.4 Vote_resolves dispute mechanism
+### 7.4 Dispute mechanisms
 
 When `dispute.mechanism = vote_resolves`, a contested outcome is referred to an OC Vote poll. The `dispute.params` field carries the poll id and resolution criteria:
 
@@ -573,7 +573,7 @@ When `dispute.mechanism = vote_resolves`, a contested outcome is referred to an 
 poll_id=<64-hex>;option=<option_id>;threshold=<decimal>
 ```
 
-The mechanism's answer is that tally: the named option above the named threshold, or not; a poll that gets no count (OC Vote §6.5) gives no answer yet. A reader MAY show the answer beside the pledge. It does not enter §4.4: the pledge's state stays `disputed` (vector `v50`), so two verifiers give the same state whatever either has read of the poll. A `named_oracle` dispute's answer is the oracle's signed resolution envelope ([REGISTRY.md](./REGISTRY.md)), and it stays outside §4.4 the same way.
+The mechanism's answer is that tally: the named option above the named threshold, or not. A poll that gets no count (OC Vote §6.5) gives no answer yet; a provisional tally (OC Vote §4.6), or a poll still `awaiting_reveal`, gives at most a provisional answer, and a reader that shows it says so. A reader MAY show the answer beside the pledge. It does not enter §4.4: the pledge's state stays `disputed` (vector `v50`), so two verifiers give the same state whatever either has read of the poll. A `named_oracle` dispute's answer is the oracle's signed dispute resolution envelope ([REGISTRY.md](./REGISTRY.md)), and it stays outside §4.4 the same way.
 
 ### 7.5 Lock for confidential counterparty negotiation
 
