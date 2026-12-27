@@ -6,7 +6,7 @@
 
   "v": 1,
   "kind": "pledge",
-  "id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+  "id": "af9b464de9a4c422f7df82f6b5b6f959dbf1df2891d323bb690b70f0ac01d12a",
 
   "swearer": {
     "address": "bc1qcarol000000000000000000000000000000000",
@@ -33,7 +33,7 @@
 
   "dispute": {
     "mechanism": "vote_resolves",
-    "params": "poll_id=11111111111111111111111111111111;option=kept;threshold=0.5"
+    "params": "poll_id=1111111111111111111111111111111111111111111111111111111111111111;option=kept;threshold=0.5"
   },
 
   "remediation": "breach_recorded",

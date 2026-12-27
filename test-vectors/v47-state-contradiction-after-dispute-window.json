@@ -2,7 +2,7 @@
   "description": "state machine: the resolver's own contradiction after its window. The counterparty resolves kept with a dispute window to 06-09, then broken on 06-10; that comes after the window, so kept stands",
   "kind": "state-transition",
   "inputs": {
-    "pledge_id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+    "pledge_id": "af9b464de9a4c422f7df82f6b5b6f959dbf1df2891d323bb690b70f0ac01d12a",
     "pledge": {
       "swearer": "bc1qcarol000000000000000000000000000000000",
       "proposition": "I will deliver service-level uptime of at least 99.9 percent to bc1qcounter0000000000000000000000000000000 during the window 2026-05-01 to 2026-06-01.",
@@ -22,7 +22,7 @@
       "counterparty": "bc1qcounter0000000000000000000000000000000",
       "dispute": {
         "mechanism": "vote_resolves",
-        "params": "poll_id=11111111111111111111111111111111;option=kept;threshold=0.5"
+        "params": "poll_id=1111111111111111111111111111111111111111111111111111111111111111;option=kept;threshold=0.5"
       },
       "sworn_at": "2026-04-20T09:00:00Z",
       "nonce": "fedcba9876543210fedcba9876543210",
@@ -30,7 +30,7 @@
     },
     "outcome_envelopes": [
       {
-        "pledge_id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+        "pledge_id": "af9b464de9a4c422f7df82f6b5b6f959dbf1df2891d323bb690b70f0ac01d12a",
         "outcome": "kept",
         "resolved_at": "2026-06-02T10:00:00Z",
         "resolved_by": "bc1qcounter0000000000000000000000000000000",
@@ -42,7 +42,7 @@
         "dispute_window_ends_at": "2026-06-09T10:00:00Z"
       },
       {
-        "pledge_id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+        "pledge_id": "af9b464de9a4c422f7df82f6b5b6f959dbf1df2891d323bb690b70f0ac01d12a",
         "outcome": "broken",
         "resolved_at": "2026-06-10T00:00:00Z",
         "resolved_by": "bc1qcounter0000000000000000000000000000000",

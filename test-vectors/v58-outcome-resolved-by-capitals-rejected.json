@@ -5,8 +5,8 @@
     "outcome_envelope": {
       "v": 1,
       "kind": "pledge-outcome",
-      "id": "b0990e59d3877befbdf4ad6eac274d0f227199dec60e7df22c3a85358137603c",
-      "pledge_id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+      "id": "0bbd0ed476f3b8d25e233a29b8fc107476930a03f53f3d86e5b6c367d81cec08",
+      "pledge_id": "af9b464de9a4c422f7df82f6b5b6f959dbf1df2891d323bb690b70f0ac01d12a",
       "outcome": "kept",
       "resolved_at": "2026-06-02T10:00:00Z",
       "resolved_by": "BC1QCOUNTER0000000000000000000000000000000",

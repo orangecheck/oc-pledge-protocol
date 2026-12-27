@@ -2,7 +2,7 @@
   "description": "outcome envelope: expired_unresolved, no counterparty signature within expiration window",
   "kind": "pledge-outcome",
   "inputs": {
-    "pledge_id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+    "pledge_id": "af9b464de9a4c422f7df82f6b5b6f959dbf1df2891d323bb690b70f0ac01d12a",
     "outcome": "expired_unresolved",
     "resolved_at": "2026-06-15T00:00:01Z",
     "resolved_by": "deterministic",
@@ -14,14 +14,14 @@
     "dispute_window_ends_at": "2026-06-15T00:00:01Z"
   },
   "expected": {
-    "canonical_message": "oc-pledge-outcome/v1\npledge_id: 38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7\noutcome: expired_unresolved\nresolved_at: 2026-06-15T00:00:01Z\nresolved_by: deterministic\nevidence:\n  mechanism: counterparty_signs\n  result: no_signature_received\n  witness: counterparty_sig=\ndispute_window_ends_at: 2026-06-15T00:00:01Z",
+    "canonical_message": "oc-pledge-outcome/v1\npledge_id: af9b464de9a4c422f7df82f6b5b6f959dbf1df2891d323bb690b70f0ac01d12a\noutcome: expired_unresolved\nresolved_at: 2026-06-15T00:00:01Z\nresolved_by: deterministic\nevidence:\n  mechanism: counterparty_signs\n  result: no_signature_received\n  witness: counterparty_sig=\ndispute_window_ends_at: 2026-06-15T00:00:01Z",
     "canonical_message_bytes_len": 333,
-    "outcome_id": "daf99c299537194e77116f97a433a0265c9bca09c6b0fa2a16acd4bf3d95fec4",
+    "outcome_id": "c9dfdcdbdc851faff6ac95a687747d6f832bf62303d98e41f7ed6b6b482fc294",
     "envelope": {
       "v": 1,
       "kind": "pledge-outcome",
-      "id": "daf99c299537194e77116f97a433a0265c9bca09c6b0fa2a16acd4bf3d95fec4",
-      "pledge_id": "38a096c336069cab04dc8beb78b875c42de6dd6a27f06f7ea22bfa58e8da81e7",
+      "id": "c9dfdcdbdc851faff6ac95a687747d6f832bf62303d98e41f7ed6b6b482fc294",
+      "pledge_id": "af9b464de9a4c422f7df82f6b5b6f959dbf1df2891d323bb690b70f0ac01d12a",
       "outcome": "expired_unresolved",
       "resolved_at": "2026-06-15T00:00:01Z",
       "resolved_by": "deterministic",
