@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed — 2026-12-27
 
-- **LIFECYCLE §1.3 and §1.6, withdrawal of bond.** Name the bond codes SPEC §10 defines (`E_BOND_SPENT`, `E_BOND_INSUFFICIENT_SATS`, `E_BOND_INSUFFICIENT_DAYS`) and say, as SPEC §8 and SECURITY.md do, that the bond is re-resolved at each verification and that a spent bond fails the bond check while the pledge's state still comes from its outcome and abandonment envelopes.
+- **LIFECYCLE §1.3 and §1.6, withdrawal of bond.** Name the bond codes SPEC §10 defines (`E_BOND_SPENT`, `E_BOND_INSUFFICIENT_SATS`, `E_BOND_INSUFFICIENT_DAYS`) and say, as SPEC §8 and SECURITY.md do, that the bond is re-resolved at each full verification and that a spent bond fails the bond check while the pledge's state still comes from its outcome and abandonment envelopes. A minimal verification still skips the bond (§9.1). No canonical-message, id, signature or vector change.
 
 ### Changed — 2026-12-18
 

@@ -39,7 +39,7 @@ This is the "graceful exit" — not a revocation. The price of the exit is perma
 
 The bond named in `bond.attestation_id` is a public commitment, not custody. Spending the UTXOs that back it is always permitted by Bitcoin and never blocked by this spec. Effects:
 
-- A verifier re-resolves the bond against live chain state each time it verifies (SPEC §8). If the bonded UTXOs were spent, the bond check fails with `E_BOND_SPENT`; if what is bonded falls short of `bond.min_sats` or `bond.min_days`, with `E_BOND_INSUFFICIENT_SATS` or `E_BOND_INSUFFICIENT_DAYS`.
+- A verifier re-resolves the bond against live chain state at each full verification (SPEC §8, §9.1 step 5). If the bonded UTXOs were spent, the bond check fails with `E_BOND_SPENT`; if what is bonded falls short of `bond.min_sats` or `bond.min_days`, with `E_BOND_INSUFFICIENT_SATS` or `E_BOND_INSUFFICIENT_DAYS`.
 - The pledge's state (SPEC §4.4) still comes from its outcome and abandonment envelopes: the protocol does not classify a spent bond as `broken`. A verifier whose policy requires an active bond treats the pledge as bond-invalid, which in that policy counts the same as broken (SECURITY.md, bond-draining attack). So withdrawal is a *de facto* path to a failed bond, and the protocol does not pretend otherwise.
 
 ### 1.4 The pledge envelope itself is immutable
@@ -61,5 +61,5 @@ A conforming verifier MUST ignore all three signals and continue evaluating the 
 | Implementation MUST | Implementation MUST NOT |
 |---|---|
 | Treat `oc-pledge-abandonment:<id>` as the *only* pre-deadline exit, and resolve any abandoned pledge as `broken`. | Define or honor any envelope, tag, or field that retracts a pledge from the ledger. |
-| Re-resolve the bond against live chain state at each verification (SPEC §8) and fail it with `E_BOND_SPENT`, `E_BOND_INSUFFICIENT_SATS` or `E_BOND_INSUFFICIENT_DAYS` when it no longer holds. | Allow a "pledge revocation" or "delete pledge" code path to suppress evaluation of the proposition. |
+| Re-resolve the bond against live chain state at each full verification (SPEC §8) and fail it with `E_BOND_SPENT`, `E_BOND_INSUFFICIENT_SATS` or `E_BOND_INSUFFICIENT_DAYS` when it no longer holds. | Allow a "pledge revocation" or "delete pledge" code path to suppress evaluation of the proposition. |
 | Continue surfacing pledges that were filtered or NIP-09-deleted on UI surfaces — the ledger is not a UI. | Treat dashboard-local hide flags or NIP-09 deletion-request events as protocol signals. |
